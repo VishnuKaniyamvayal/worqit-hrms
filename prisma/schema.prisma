@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL_TEST")
+}
+
+enum UserType {
+  ADMIN
+  MANAGER
+  CASHIER
+  EMPLOYEE
+}
+
+enum EmployeeStatus {
+  OFFBOARD
+  ONBOARD
+  RESIGNED
+}
+
+model User {
+  id              String      @id @default(cuid())
+  employee_id     String      @unique
+  user_type       UserType
+  employee_name   String
+  mobile_number   String
+  blood_group     String
+  email           String      @unique
+  password        String      @default("123456789")
+  dob             DateTime
+  date_of_joining DateTime
+  branch_id       String? // TODO: convert to required and then add the branch details
+  designation     Designation @relation(fields: [designation_id], references: [id])
+  designation_id  String
+  identity        Identity    @relation(fields: [identity_id], references: [id])
+  identity_id     String      @unique
+  Address         Address     @relation(fields: [address_id], references: [id])
+  address_id      String      @unique
+  bank_details    BankDetail  @relation(fields: [bank_details_id], references: [id])
+  bank_details_id String      @unique
+
+  @@map("users")
+}
+
+model Designation {
+  id          String   @id @default(cuid())
+  designation String
+  employees   User[]
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  @@map("designations")
+}
+
+model Identity {
+  id             String @id @default(cuid())
+  pan_number     String @unique
+  pan_image      String
+  aadhaar_number String @unique
+  aadhaar_image  String
+  User           User?
+
+  @@map("indentities")
+}
+
+model Address {
+  id              String  @id @default(uuid())
+  house_number    String
+  street_name     String
+  landmark        String?
+  district        String
+  state           String
+  country         String
+  pincode         String
+  emergency_phone String?
+  users           User?
+
+  @@map("addresses")
+}
+
+model BankDetail {
+  id                  String @id @default(uuid())
+  bank_name           String
+  account_holder_name String
+  account_number      String @unique
+  ifsc_code           String
+  branch              String
+  users               User?
+
+  @@map("bank_details")
+}
