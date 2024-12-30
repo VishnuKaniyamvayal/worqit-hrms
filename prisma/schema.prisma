@@ -4,7 +4,7 @@ generator client {
 
 datasource db {
   provider = "mysql"
-  url      = env("DATABASE_URL_SNTECH")
+  url      = env("DATABASE_URL")
 }
 
 enum UserType {
@@ -41,6 +41,7 @@ model User {
   address_id      String      @unique
   bank_details    BankDetail  @relation(fields: [bank_details_id], references: [id])
   bank_details_id String      @unique
+  created_at      DateTime    @default(now())
 
   @@map("users")
 }
@@ -56,18 +57,19 @@ model Designation {
 }
 
 model Identity {
-  id             String @id @default(cuid())
-  pan_number     String @unique
+  id             String   @id @default(cuid())
+  pan_number     String   @unique
   pan_image      String
-  aadhaar_number String @unique
+  aadhaar_number String   @unique
   aadhaar_image  String
   User           User?
+  created_at     DateTime @default(now())
 
   @@map("indentities")
 }
 
 model Address {
-  id              String  @id @default(uuid())
+  id              String   @id @default(uuid())
   house_number    String
   street_name     String
   landmark        String?
@@ -77,18 +79,20 @@ model Address {
   pincode         String
   emergency_phone String?
   users           User?
+  created_at      DateTime @default(now())
 
   @@map("addresses")
 }
 
 model BankDetail {
-  id                  String @id @default(uuid())
+  id                  String   @id @default(uuid())
   bank_name           String
   account_holder_name String
-  account_number      String @unique
+  account_number      String   @unique
   ifsc_code           String
   branch              String
   users               User?
+  created_at          DateTime @default(now())
 
   @@map("bank_details")
 }
