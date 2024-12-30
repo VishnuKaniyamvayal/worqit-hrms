@@ -1,9 +1,8 @@
 "use client"
 
-import { CogIcon, HamIcon, HomeIcon, MenuIcon, WorkflowIcon } from "lucide-react"
+import { HomeIcon, MenuIcon, UsersRound } from "lucide-react"
 import { Separator } from "@/components/ui/separator"
 import Link from "next/link"
-import { cn } from "@/lib/utils"
 import { buttonVariants } from "./ui/button"
 import { usePathname } from "next/navigation"
 import { Sheet, SheetTrigger, SheetContent } from "@/components/ui/sheet"
@@ -11,11 +10,17 @@ import { Button } from "@/components/ui/button"
 import { useState } from "react"
 import Logo from "./Logo"
 
+
 const routes = [
     {
         href: "/",
         label: "Home",
         icon: HomeIcon
+    },
+    {
+        href: "/employees",
+        label: "Employees",
+        icon: UsersRound
     },
 ]
 
@@ -72,7 +77,7 @@ export function MobileSideBar() {
                 <SheetContent side={"left"}>
                     <Logo />
                     <Separator />
-                    <div className="flex flex-col p-3">
+                    <div className="flex flex-col p-3 gap-y-3">
                         {
                             routes.map((route) => (
                                 <Link className={buttonVariants({

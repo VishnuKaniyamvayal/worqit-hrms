@@ -1,19 +1,17 @@
 'use client'
 
-import { signIn } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
-import { FormEvent, useState } from 'react'
+import Image from 'next/image'
 import LoginCard from './_components/LoginCard'
 import LoginImage from "@/app/assets/login.jpg"
 
 export default function Login() {
-    const router = useRouter()
 
     return (
         <div className='grid grid-cols-1 md:grid-cols-2 h-screen'>
             <div className="hidden md:block">
                 <div className="relative h-screen w-full">
-                    <img
+                    <Image
+                        layout='fill'
                         className='h-full w-full object-cover'
                         src={LoginImage.src}
                         alt="LOGIN IMAGE"

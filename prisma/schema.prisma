@@ -4,7 +4,7 @@ generator client {
 
 datasource db {
   provider = "mysql"
-  url      = env("DATABASE_URL_TEST")
+  url      = env("DATABASE_URL_SNTECH")
 }
 
 enum UserType {
@@ -25,6 +25,7 @@ model User {
   employee_id     String      @unique
   user_type       UserType
   employee_name   String
+  profile         String?
   mobile_number   String
   blood_group     String
   email           String      @unique
