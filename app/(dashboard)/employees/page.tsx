@@ -47,14 +47,44 @@ const page = () => {
             <div className='hidden md:block'>
                 <EmployeesTable
                     columns={employeeTable}
-                    searchableFields={["email", "employee_id", "employee_name"]}
+                    searchableFields={
+                        [
+                            {
+                                key: "employee_id",
+                                name: "Employee Id"
+                            },
+                            {
+                                key: "employee_name",
+                                name: "Employee Name"
+                            },
+                            {
+                                key: "email",
+                                name: "Email"
+                            },
+                        ]
+                    }
                     data={employees} />
             </div>
             {/* mobile */}
             <div className='flex md:hidden'>
                 <EmployeesTable
                     columns={employeeTableMobile}
-                    searchableFields={["employee_id"]}
+                    searchableFields={
+                        [
+                            {
+                                key: "employee_id",
+                                name: "Employee Id"
+                            },
+                            {
+                                key: "employee_name",
+                                name: "Employee Name"
+                            },
+                            {
+                                key: "email",
+                                name: "Email"
+                            },
+                        ]
+                    }
                     data={employees}
                 />
             </div>
