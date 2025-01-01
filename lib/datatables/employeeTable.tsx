@@ -62,6 +62,23 @@ export const employeeTable: ColumnDef<Employee>[] = [
         header: () => null,
         cell: () => null,
     },
+    {
+        accessorKey: "branch",
+        header: "Branch",
+    },
+    {
+        accessorKey: "date_of_joining",
+        header: "Date of joining",
+    },
+    {
+        accessorKey: "mobile_number",
+        header: "Mobile Number",
+    },
+    {
+        id: "Actions",
+        header: () => <div>Action</div>,
+        cell: () => <Button variant={"outline"}>View</Button>,
+    },
 ]
 
 export const employeeTableMobile: ColumnDef<Employee>[] = [

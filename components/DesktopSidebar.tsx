@@ -1,6 +1,6 @@
 "use client"
 
-import { HomeIcon, MenuIcon, UsersRound } from "lucide-react"
+import { HomeIcon, MenuIcon, UserRoundPlus, UsersRound } from "lucide-react"
 import { Separator } from "@/components/ui/separator"
 import Link from "next/link"
 import { buttonVariants } from "./ui/button"
@@ -21,6 +21,11 @@ const routes = [
         href: "/employees",
         label: "Employees",
         icon: UsersRound
+    },
+    {
+        href: "/add-employee",
+        label: "Add Employee",
+        icon: UserRoundPlus
     },
 ]
 

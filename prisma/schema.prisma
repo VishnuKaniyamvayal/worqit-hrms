@@ -41,6 +41,8 @@ model User {
   address_id      String      @unique
   bank_details    BankDetail  @relation(fields: [bank_details_id], references: [id])
   bank_details_id String      @unique
+  is_active       Boolean     @default(true)
+  date_of_resign  DateTime?
   created_at      DateTime    @default(now())
 
   @@map("users")
