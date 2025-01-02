@@ -4,7 +4,6 @@ import BasicDetails from './form_components/BasicDetails'
 import { ChevronRight } from 'lucide-react'
 
 const EmployeeAddForm = () => {
-
     const tabs = [
         {
             tabName: "Basic Details",
@@ -17,24 +16,24 @@ const EmployeeAddForm = () => {
     ]
 
     return (
-        <div className='flex flex-col flex-1'>
+        <div className='w-full flex'>
             {/* progress */}
-            <div className='flex flex-1 justify-start gap-0'>
-                <Tabs defaultValue={tabs[0].tabName} className="w-[400px]">
-                    <TabsList>
-                        {
-                            tabs.map((tab) => (
-                                <TabsTrigger key={tab.tabName} value={tab.tabName}>{tab.tabName}<ChevronRight size={16} /></TabsTrigger>
-                            ))
-                        }
-                    </TabsList>
+            <Tabs defaultValue={tabs[0].tabName} className="flex flex-col mx-auto gap-2">
+                <TabsList>
                     {
                         tabs.map((tab) => (
-                            <TabsContent key={tab.tabName} value={tab.tabName}>{tab.component}</TabsContent>
+                            <TabsTrigger key={tab.tabName} value={tab.tabName}>{tab.tabName}<ChevronRight size={16} /></TabsTrigger>
                         ))
                     }
-                </Tabs>
-            </div>
+                </TabsList>
+                {
+                    tabs.map((tab) => (
+                        <div className='mx-auto'>
+                            <TabsContent key={tab.tabName} value={tab.tabName}>{tab.component}</TabsContent>
+                        </div>
+                    ))
+                }
+            </Tabs>
         </div>
     )
 }

@@ -1,4 +1,3 @@
-
 export type Employee = {
     id: string,
     employee_id: string,

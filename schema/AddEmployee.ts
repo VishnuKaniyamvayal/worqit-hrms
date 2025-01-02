@@ -3,13 +3,14 @@
 import { UserType } from "@prisma/client"
 import { z } from "zod"
 
-const basicDetailsSchema = z.object({
+export const basicDetailsSchema = z.object({
     employee_id: z.string().min(1).max(50),
     user_type: z.nativeEnum(UserType).optional(),
     employee_name: z.string().min(1).max(50),
     mobile_number: z.string().min(7).max(15), // 7-=> minimum length of mobile in the world, 15=> max length of mobile number in the world
     blood_group: z.string().min(1).max(15),
     email: z.string().email().min(1).max(50),
+    confirm_password: z.string().min(8).max(20),
     password: z.string().min(8).max(20),
     profile: z.string(),
     dob: z.string().datetime(),
@@ -20,7 +21,12 @@ const basicDetailsSchema = z.object({
     // identity_id:z.string(),
     // address_id:z.string(),
     // bank_details_id:z.string(),
-})
+}).refine(
+    (data) => data.password === data.confirm_password, {
+    message: "Passwords do not match",
+    path: ["confirm_password"]
+}
+)
 
 const filesizeLimit = 1024 * 1024 * 1; // 1mb
 
