@@ -19,13 +19,15 @@ const EmployeeAddForm = () => {
         <div className='w-full flex'>
             {/* progress */}
             <Tabs defaultValue={tabs[0].tabName} className="flex flex-col mx-auto gap-2">
-                <TabsList>
-                    {
-                        tabs.map((tab) => (
-                            <TabsTrigger key={tab.tabName} value={tab.tabName}>{tab.tabName}<ChevronRight size={16} /></TabsTrigger>
-                        ))
-                    }
-                </TabsList>
+                <div className='mx-auto'>
+                    <TabsList>
+                        {
+                            tabs.map((tab) => (
+                                <TabsTrigger key={tab.tabName} value={tab.tabName}><span className='font-semibold'>{tab.tabName}</span><ChevronRight size={16} /></TabsTrigger>
+                            ))
+                        }
+                    </TabsList>
+                </div>
                 {
                     tabs.map((tab) => (
                         <div className='mx-auto'>

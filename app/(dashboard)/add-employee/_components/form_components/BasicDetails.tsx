@@ -13,7 +13,7 @@ import {
 import FormInputItem from './FormInputItem'
 import { basicDetails } from '@/types/FormFields'
 import { DatePicker } from '@/components/DatePicker'
-import { Input } from '@/components/ui/input'
+import SelectComponent from '@/components/SelectItem'
 
 export const formFields: basicDetails[] = [
     {
@@ -54,16 +54,43 @@ export const formFields: basicDetails[] = [
     {
         name: "date_of_birth",
         label: "Date of Birth",
-        render: <Input type="date" />
+        placeholder: "Enter a date",
+        render: <DatePicker />
     },
     {
         name: "date_of_joining",
         label: "Date of joining",
-        // todo render date time
+        placeholder: "Select a Date",
+        render: <DatePicker />
     },
     {
         name: "designation",
-        label: "Date of joining",
+        label: "Designation",
+        placeholder: "Select",
+        render: <SelectComponent
+            items={[
+                {
+                    value: "zawxsedcrvftgbyhnujm",
+                    name: "SDE 1"
+                },
+                {
+                    value: "zawxsedcrvftgbyh",
+                    name: "SDE 2"
+                },
+                {
+                    value: "zawxsedcrvftgbyh5132",
+                    name: "SDE 3"
+                },
+                {
+                    value: "sxdvgyhbunijm",
+                    name: "LEAD 1"
+                },
+                {
+                    value: "zawxsedcrvftgb",
+                    name: "LEAD 2"
+                },
+            ]}
+        />
         // todo render select
     },
 
@@ -94,7 +121,6 @@ const BasicDetails = () => {
 
     return (
         <div className='border rounded-lg flex flex-1 py-4 px-5'>
-
             <Form {...form}>
                 <form className="space-y-8">
                     <div className='grid grid-cols-2 lg:grid-cols-4 max-w-[800px] gap-4'>
@@ -117,7 +143,6 @@ const BasicDetails = () => {
                 </form>
             </Form>
         </div>
-
     )
 }
 
