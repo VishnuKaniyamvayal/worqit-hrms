@@ -14,6 +14,7 @@ import FormInputItem from './FormInputItem'
 import { basicDetails } from '@/types/FormFields'
 import { DatePicker } from '@/components/DatePicker'
 import SelectComponent from '@/components/SelectItem'
+import { Session } from 'next-auth'
 
 export const formFields: basicDetails[] = [
     {
@@ -91,13 +92,14 @@ export const formFields: basicDetails[] = [
                 },
             ]}
         />
-        // todo render select
     },
 
 
 ]
 
-const BasicDetails = () => {
+const BasicDetails = ({ session }: { session: Session | null }) => {
+
+    console.log(session);
 
     // 1. Define your form.
     const form = useForm<z.infer<typeof basicDetailsSchema>>({

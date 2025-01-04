@@ -41,7 +41,7 @@ const DesktopSidebar = () => {
     });
 
     return (
-        <div className=" hidden max-w-[280px] min-w-[280px] overflow-hidden md:block bg-primary/5 dark:bg-secondary/50 dark:text-foreground text-muted-foreground border-r-2 border-separate">
+        <div className="hidden max-w-[280px] min-w-[280px] overflow-hidden md:block bg-primary/5 dark:bg-secondary/50 dark:text-foreground text-muted-foreground border-r-2 border-separate">
             {/* logo */}
             <Logo />
             <Separator />

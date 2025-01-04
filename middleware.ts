@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { tenants } from "./lib/tenants";
 import { getToken } from "next-auth/jwt";
 import bcrypt from "bcrypt"
+import { roleProtectedRoutes } from "./lib/roles";
 
 
 const validTenants = Object.keys(tenants); // get all tenant ids
@@ -45,6 +46,15 @@ export async function middleware(request: NextRequest) {
     //tenant mismatch
     if (token.tenantId !== tenant) {
         return new NextResponse('Unauthorized', { status: 403 })
+    }
+
+    // Role-based access check
+    for (const [protectedPath, allowedRoles] of Object.entries(roleProtectedRoutes)) {
+        if (path.startsWith(protectedPath) && !allowedRoles.includes(token.role)) {
+            return new NextResponse('Unauthorized: Insufficient permissions', {
+                status: 403
+            });
+        }
     }
 
     // add tenant to the headers

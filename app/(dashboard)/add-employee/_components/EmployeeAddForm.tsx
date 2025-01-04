@@ -2,16 +2,21 @@ import React from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import BasicDetails from './form_components/BasicDetails'
 import { ChevronRight } from 'lucide-react'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/utils/authOptions'
 
-const EmployeeAddForm = () => {
+const EmployeeAddForm = async () => {
+
+    const user = await getServerSession(authOptions)
+
     const tabs = [
         {
             tabName: "Basic Details",
-            component: <BasicDetails />
+            component: <BasicDetails session={user} />
         },
         {
             tabName: "Bank Details",
-            component: <BasicDetails />
+            component: <BasicDetails session={user} />
         }
     ]
 
