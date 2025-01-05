@@ -1,10 +1,20 @@
+"use client"
+
 import BreadcrumpHeader from '@/components/BreadcrumpHeader'
 import DesktopSidebar, { MobileSideBar } from '@/components/DesktopSidebar'
 import ModeToggle from '@/components/ModeToggle'
+import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import { authOptions } from '@/utils/authOptions'
+import { LogOut } from 'lucide-react'
+import { signOut } from 'next-auth/react'
+import { useSession } from "next-auth/react"
 import React from 'react'
 
 const layout = ({ children }: { children: React.ReactNode }) => {
+
+    const user = useSession()
+
     return (
         <div className='flex h-screen'>
             <DesktopSidebar />
@@ -16,7 +26,10 @@ const layout = ({ children }: { children: React.ReactNode }) => {
                         <ModeToggle />
                         {/* <SignedIn> */}
                         {/* <UserButton /> */}
-                        {/* </SignedIn> */}
+                        {
+                            !!user &&
+                            <Button size={"icon"} variant={'outline'} onClick={() => { signOut() }}><LogOut /></Button>
+                        }
                     </div>
                 </header>
                 <Separator />

@@ -1,0 +1,55 @@
+"use server"
+
+import { getPrismaClient } from "@/lib/prisma";
+import { tenantId } from "@/lib/tenants";
+import { basicDetailsSchema } from "@/schema/AddEmployee";
+import { authOptions } from "@/utils/authOptions";
+import { UserType } from "@prisma/client";
+import { getServerSession } from "next-auth";
+import bcrypt from "bcrypt";
+import { z } from "zod";
+
+export async function AddBasicDetails(form: z.infer<typeof basicDetailsSchema>) {
+
+    const { success, data } = basicDetailsSchema.safeParse(form)
+
+    const user = await getServerSession(authOptions);
+
+    if (!success) {
+        throw new Error("Invalid Data")
+    }
+
+    // // authenticate user
+    if (!user) {
+        throw new Error("User not authenticated");
+    }
+    // role validation
+    if (user.user.role !== UserType.ADMIN && user.user.role !== UserType.MANAGER) {
+        throw new Error("Not authorized");
+    }
+
+    const hashedPassword = String(bcrypt.hashSync(data.password, 10))
+
+    console.log("DATA", data)
+
+    const response = await getPrismaClient(user.user.tenantId as tenantId).user.create({
+        data: {
+            employee_id: data.employee_id,
+            employee_name: data.employee_name,
+            designation_id: data.designation_id,
+            user_type: data.user_type,
+            mobile_number: data.mobile_number,
+            blood_group: data.blood_group,
+            email: data.email,
+            dob: data.dob,
+            date_of_joining: data.date_of_joining,
+            password: hashedPassword,
+        }
+    })
+
+    if (!response) {
+        throw new Error("Something went wrong")
+    }
+
+    return !!response
+}

@@ -5,7 +5,6 @@ import LoginCard from './_components/LoginCard'
 import LoginImage from "@/app/assets/login.jpg"
 
 export default function Login() {
-
     return (
         <div className='grid grid-cols-1 md:grid-cols-2 h-screen'>
             <div className="hidden md:block">

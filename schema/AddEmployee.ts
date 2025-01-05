@@ -1,11 +1,9 @@
-"use client"
-
 import { UserType } from "@prisma/client"
 import { z } from "zod"
 
 export const basicDetailsSchema = z.object({
     employee_id: z.string().min(1).max(50),
-    user_type: z.nativeEnum(UserType).optional(),
+    user_type: z.nativeEnum(UserType),
     employee_name: z.string().min(1).max(50),
     mobile_number: z.string().min(7).max(15), // 7-=> minimum length of mobile in the world, 15=> max length of mobile number in the world
     blood_group: z.string().min(1).max(15),
@@ -13,8 +11,8 @@ export const basicDetailsSchema = z.object({
     confirm_password: z.string().min(8).max(20),
     password: z.string().min(8).max(20),
     profile: z.string(),
-    dob: z.string().datetime(),
-    date_of_joining: z.string().datetime(),
+    dob: z.date(),
+    date_of_joining: z.date(),
     branch_id: z.string(),
     designation_id: z.string(),
     // branch details tab

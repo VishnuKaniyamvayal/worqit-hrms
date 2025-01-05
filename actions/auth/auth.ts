@@ -3,12 +3,6 @@
 import { getPrismaClient } from "@/lib/prisma"
 import { tenantId } from "@/lib/tenants"
 import { headers } from "next/headers"
-
-// interface creadentials {
-//     userName: String,
-//     password: String
-// }
-
 export async function login() {
 
     const requestHeaders = headers()

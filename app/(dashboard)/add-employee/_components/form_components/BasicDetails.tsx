@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { basicDetailsSchema } from '@/schema/AddEmployee'
-import { UserType } from '@prisma/client'
+import { Prisma, UserType } from '@prisma/client'
 import { Button } from "@/components/ui/button"
 import {
     Form
@@ -15,6 +15,10 @@ import { basicDetails } from '@/types/FormFields'
 import { DatePicker } from '@/components/DatePicker'
 import SelectComponent from '@/components/SelectItem'
 import { Session } from 'next-auth'
+import { Input } from '@/components/ui/input'
+import { useMutation } from '@tanstack/react-query'
+import { AddBasicDetails } from '@/actions/employees/AddEmployee'
+import { toast } from 'sonner'
 
 export const formFields: basicDetails[] = [
     {
@@ -53,7 +57,7 @@ export const formFields: basicDetails[] = [
         label: "Re-enter Password",
     },
     {
-        name: "date_of_birth",
+        name: "dob",
         label: "Date of Birth",
         placeholder: "Enter a date",
         render: <DatePicker />
@@ -65,31 +69,21 @@ export const formFields: basicDetails[] = [
         render: <DatePicker />
     },
     {
-        name: "designation",
+        name: "profile",
+        label: "Profile Image",
+        placeholder: "Select",
+        render: <Input type="file" about='select' />
+    },
+    {
+        name: "designation_id",
         label: "Designation",
         placeholder: "Select",
         render: <SelectComponent
             items={[
                 {
-                    value: "zawxsedcrvftgbyhnujm",
+                    value: "1",
                     name: "SDE 1"
-                },
-                {
-                    value: "zawxsedcrvftgbyh",
-                    name: "SDE 2"
-                },
-                {
-                    value: "zawxsedcrvftgbyh5132",
-                    name: "SDE 3"
-                },
-                {
-                    value: "sxdvgyhbunijm",
-                    name: "LEAD 1"
-                },
-                {
-                    value: "zawxsedcrvftgb",
-                    name: "LEAD 2"
-                },
+                }
             ]}
         />
     },
@@ -99,9 +93,6 @@ export const formFields: basicDetails[] = [
 
 const BasicDetails = ({ session }: { session: Session | null }) => {
 
-    console.log(session);
-
-    // 1. Define your form.
     const form = useForm<z.infer<typeof basicDetailsSchema>>({
         resolver: zodResolver(basicDetailsSchema),
         defaultValues: {
@@ -114,17 +105,33 @@ const BasicDetails = ({ session }: { session: Session | null }) => {
             password: "123456789",
             confirm_password: "123456789",
             profile: "",
-            dob: "",
-            date_of_joining: "",
+            dob: new Date(),
+            date_of_joining: new Date(),
             branch_id: "",
             designation_id: "",
         },
     })
 
+    const onSubmit = (values: z.infer<typeof basicDetailsSchema>) => {
+        toast.loading("Saving...", { id: "basic-details" });
+        saveMutation.mutate(values)
+    }
+
+    const saveMutation = useMutation({
+
+        mutationFn: AddBasicDetails,
+        onSuccess: () => {
+            toast.success("Progress Saved", { id: "basic-details" })
+        },
+        onError: () => {
+            toast.success("Something went wrong", { id: "basic-details" })
+        }
+    })
+
     return (
         <div className='border rounded-lg flex flex-1 py-4 px-5'>
             <Form {...form}>
-                <form className="space-y-8">
+                <form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
                     <div className='grid grid-cols-2 lg:grid-cols-4 max-w-[800px] gap-4'>
                         {
                             formFields.map(({ render, ...params }, index) => (

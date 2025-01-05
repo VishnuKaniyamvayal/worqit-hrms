@@ -35,13 +35,13 @@ model User {
   branch_id       String? // TODO: convert to required and then add the branch details
   designation     Designation @relation(fields: [designation_id], references: [id])
   designation_id  String
-  identity        Identity    @relation(fields: [identity_id], references: [id])
-  identity_id     String      @unique
-  Address         Address     @relation(fields: [address_id], references: [id])
-  address_id      String      @unique
-  bank_details    BankDetail  @relation(fields: [bank_details_id], references: [id])
-  bank_details_id String      @unique
-  is_active       Boolean     @default(true)
+  identity        Identity?   @relation(fields: [identity_id], references: [id])
+  identity_id     String?     @unique
+  Address         Address?    @relation(fields: [address_id], references: [id])
+  address_id      String?     @unique
+  bank_details    BankDetail? @relation(fields: [bank_details_id], references: [id])
+  bank_details_id String?     @unique
+  is_active       Boolean     @default(false)
   date_of_resign  DateTime?
   created_at      DateTime    @default(now())
 
