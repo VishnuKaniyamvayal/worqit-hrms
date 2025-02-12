@@ -1,0 +1,105 @@
+"use client"
+
+import { Form } from '@/components/ui/form'
+import { bankDetailsSchema, basicDetailsSchema } from '@/schema/AddEmployee'
+import { formFieldDetails } from '@/types/FormFields'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Session } from 'next-auth'
+import React from 'react'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+import FormInputItem from './FormInputItem'
+import { Button } from '@/components/ui/button'
+import { toast } from 'sonner'
+import { useMutation } from '@tanstack/react-query'
+import { AddBankDetails } from '@/actions/employees/AddBankDetails'
+
+const formFields: formFieldDetails[] = [
+    {
+        name: "bank_name",
+        label: "Bank name",
+        description: "Enter your bank name",
+        placeholder: "Ex: SBI",
+    },
+    {
+        name: "account_holder_name",
+        label: "Account holder name",
+    },
+    {
+        name: "account_number",
+        label: "Account Number",
+    },
+    {
+        name: "ifsc_code",
+        label: "IFSC Code",
+    },
+    {
+        name: "branch",
+        label: "Branch",
+    },
+]
+const BankDetails = ({ session, formState, updateFormState }: { session: Session | null, formState: any, updateFormState: any }) => {
+
+    const form = useForm<z.infer<typeof bankDetailsSchema>>({
+        resolver: zodResolver(bankDetailsSchema),
+        defaultValues: {
+            account_holder_name: "",
+            account_number: "",
+            bank_name: "",
+            branch: "",
+            ifsc_code: ""
+        },
+    })
+
+    const onSubmit = (values: z.infer<typeof bankDetailsSchema>) => {
+        toast.loading("Saving...", { id: "basic-details" });
+        saveMutation.mutate({
+            form: values,
+            user_id: formState["basic"].id
+        })
+    }
+
+    const saveMutation = useMutation({
+
+        mutationFn: (data: {
+            form: z.infer<typeof bankDetailsSchema>,
+            user_id: string
+        }) => AddBankDetails(data.form, data.user_id),
+        onSuccess: (response) => {
+            toast.success("Progress Saved", { id: "basic-details" })
+            updateFormState("bank", response)
+        },
+        onError: () => {
+            toast.success("Something went wrong", { id: "basic-details" })
+        }
+    })
+
+
+    return (
+        <div className='border rounded-lg flex flex-1 py-4 px-5'>
+            <Form {...form}>
+                <form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
+                    <div className='grid grid-cols-2 lg:grid-cols-4 max-w-[800px] gap-4'>
+                        {
+                            formFields.map(({ render, ...params }, index) => (
+                                <FormInputItem
+                                    form={form}
+                                    key={index}
+                                    {...params}
+                                >
+                                    {
+                                        render ? render : ""
+                                    }
+                                </FormInputItem>
+                            ))}
+                    </div>
+                    <div className='flex flex-1 justify-end'>
+                        <Button type="submit">Submit</Button>
+                    </div>
+                </form>
+            </Form>
+        </div>
+    )
+}
+
+export default BankDetails

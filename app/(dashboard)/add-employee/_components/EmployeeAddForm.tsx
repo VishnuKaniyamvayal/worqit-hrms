@@ -1,22 +1,37 @@
-import React from 'react'
+"use client"
+
+import React, { useState } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import BasicDetails from './form_components/BasicDetails'
 import { ChevronRight } from 'lucide-react'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/utils/authOptions'
+import { Session } from 'next-auth'
+import BankDetails from './form_components/BankDetails'
+import IdentityDetails from './form_components/IdentityDetails'
 
-const EmployeeAddForm = async () => {
+const EmployeeAddForm = ({ user }: { user: Session | null }) => {
 
-    const user = await getServerSession(authOptions)
+    const [formState, setFormState] = useState({})
+
+    const updateFormState = (state: string, data: any) => {
+        setFormState((prev) => ({
+            ...prev,
+            [state]: data
+        }))
+    }
+
 
     const tabs = [
         {
             tabName: "Basic Details",
-            component: <BasicDetails session={user} />
+            component: <BasicDetails session={user} formState={formState} updateFormState={updateFormState} />
         },
         {
             tabName: "Bank Details",
-            component: <BasicDetails session={user} />
+            component: <BankDetails session={user} formState={formState} updateFormState={updateFormState} />
+        },
+        {
+            tabName: "Identity Details",
+            component: <IdentityDetails session={user} formState={formState} updateFormState={updateFormState} />
         }
     ]
 

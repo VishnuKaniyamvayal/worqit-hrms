@@ -13,7 +13,6 @@ export async function middleware(request: NextRequest) {
     const hostName = request.headers.get("host")
     const tenant = hostName?.split(".")[0]
     const path = request.nextUrl.pathname
-
     // allow public paths
     if (publicPaths.includes(path)) {
         return NextResponse.next()

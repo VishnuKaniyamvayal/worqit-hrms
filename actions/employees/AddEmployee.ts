@@ -30,8 +30,6 @@ export async function AddBasicDetails(form: z.infer<typeof basicDetailsSchema>) 
 
     const hashedPassword = String(bcrypt.hashSync(data.password, 10))
 
-    console.log("DATA", data)
-
     const response = await getPrismaClient(user.user.tenantId as tenantId).user.create({
         data: {
             employee_id: data.employee_id,
@@ -47,9 +45,10 @@ export async function AddBasicDetails(form: z.infer<typeof basicDetailsSchema>) 
         }
     })
 
+
     if (!response) {
         throw new Error("Something went wrong")
     }
 
-    return !!response
+    return response
 }

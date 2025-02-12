@@ -5,13 +5,13 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { basicDetailsSchema } from '@/schema/AddEmployee'
-import { Prisma, UserType } from '@prisma/client'
+import { UserType } from '@prisma/client'
 import { Button } from "@/components/ui/button"
 import {
     Form
 } from "@/components/ui/form"
 import FormInputItem from './FormInputItem'
-import { basicDetails } from '@/types/FormFields'
+import { formFieldDetails } from '@/types/FormFields'
 import { DatePicker } from '@/components/DatePicker'
 import SelectComponent from '@/components/SelectItem'
 import { Session } from 'next-auth'
@@ -20,7 +20,7 @@ import { useMutation } from '@tanstack/react-query'
 import { AddBasicDetails } from '@/actions/employees/AddEmployee'
 import { toast } from 'sonner'
 
-export const formFields: basicDetails[] = [
+export const formFields: formFieldDetails[] = [
     {
         name: "employee_id",
         placeholder: 'emp123',
@@ -87,11 +87,9 @@ export const formFields: basicDetails[] = [
             ]}
         />
     },
-
-
 ]
 
-const BasicDetails = ({ session }: { session: Session | null }) => {
+const BasicDetails = ({ session, formState, updateFormState }: { session: Session | null, formState: any, updateFormState: any }) => {
 
     const form = useForm<z.infer<typeof basicDetailsSchema>>({
         resolver: zodResolver(basicDetailsSchema),
@@ -118,10 +116,10 @@ const BasicDetails = ({ session }: { session: Session | null }) => {
     }
 
     const saveMutation = useMutation({
-
         mutationFn: AddBasicDetails,
-        onSuccess: () => {
+        onSuccess: (response) => {
             toast.success("Progress Saved", { id: "basic-details" })
+            updateFormState("basic", response)
         },
         onError: () => {
             toast.success("Something went wrong", { id: "basic-details" })

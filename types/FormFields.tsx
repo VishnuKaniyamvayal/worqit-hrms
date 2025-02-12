@@ -1,6 +1,6 @@
 import React from "react"
 
-export type basicDetails = {
+export type formFieldDetails = {
     name: string,
     placeholder?: string,
     label: string,

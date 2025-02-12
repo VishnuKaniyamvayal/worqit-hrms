@@ -1,0 +1,121 @@
+"use client"
+
+import { Form } from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
+import { identityDetailsSchema } from '@/schema/AddEmployee'
+import { formFieldDetails } from '@/types/FormFields'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Session } from 'next-auth'
+import React from 'react'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+import FormInputItem from './FormInputItem'
+import { Button } from '@/components/ui/button'
+import { toast } from 'sonner'
+import { useMutation } from '@tanstack/react-query'
+import { AddIdentity } from '@/actions/employees/AddIdentity'
+import { getRandomValues } from 'crypto'
+
+
+
+
+const IdentityDetails = ({ session, formState, updateFormState }: { session: Session | null, formState: any, updateFormState: any }) => {
+
+    const form = useForm<z.infer<typeof identityDetailsSchema>>({
+        resolver: zodResolver(identityDetailsSchema),
+        defaultValues: {
+            aadhaar_number: "",
+            pan_number: ""
+        }
+    })
+
+    const formFields: formFieldDetails[] = [
+        {
+            label: "PAN number",
+            name: "pan_number"
+        },
+        {
+            label: "Aadhaar Number",
+            name: "aadhaar_number"
+        },
+        {
+            label: "Aadhaar card Image",
+            name: "aadhaar_image",
+            render: <Input
+                type='file'
+                {...form.register('aadhaar_image')}
+            />
+        },
+        {
+            label: "PAN card Image",
+            name: "pan_image",
+            render: <Input
+                type='file'
+                {...form.register('pan_image')}
+            />
+        },
+    ]
+
+    const onSubmit = (values: z.infer<typeof identityDetailsSchema>) => {
+        toast.loading("Saving...", { id: "iden-details" });
+        saveMutation.mutate({
+            form: values,
+            user_id: formState["basic"].id
+        })
+    }
+
+    const saveMutation = useMutation({
+        mutationFn: (data: {
+            form: z.infer<typeof identityDetailsSchema>,
+            user_id: string
+        }
+        ) => {
+            const formData = new FormData();
+            formData.append('pan_number', data.form.pan_number)
+            formData.append('aadhaar_number', data.form.aadhaar_number)
+
+            if (data.form.pan_image?.[0]) {
+                formData.append('pan_image', data.form.pan_image[0]);
+            }
+            if (data.form.aadhaar_image?.[0]) {
+                formData.append('aadhaar_image', data.form.aadhaar_image[0]);
+            }
+            return AddIdentity(formData, data.user_id)
+        },
+        onSuccess: (response) => {
+            toast.success("Progress Saved", { id: "iden-details" })
+            updateFormState("identity", response)
+        },
+        onError: () => {
+            toast.success("Something went wrong", { id: "iden-details" })
+        }
+    })
+
+    return (
+        <div className='border rounded-lg flex flex-1 py-4 px-5'>
+            <Form {...form}>
+                <form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
+                    <div className='grid grid-cols-2 lg:grid-cols-4 max-w-[800px] gap-4'>
+                        {
+                            formFields.map(({ render, ...params }, index) => (
+                                <FormInputItem
+                                    form={form}
+                                    key={index}
+                                    {...params}
+                                >
+                                    {
+                                        render ? render : ""
+                                    }
+                                </FormInputItem>
+                            ))}
+                    </div>
+                    <div className='flex flex-1 justify-end'>
+                        <Button type="submit">Submit</Button>
+                    </div>
+                </form>
+            </Form>
+        </div>
+    )
+}
+
+export default IdentityDetails

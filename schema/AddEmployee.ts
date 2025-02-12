@@ -1,3 +1,10 @@
+declare global {
+    interface FileList {
+        readonly length: number;
+        item(index: number): File | null;
+        [index: number]: File;
+    }
+}
 import { UserType } from "@prisma/client"
 import { z } from "zod"
 
@@ -26,39 +33,29 @@ export const basicDetailsSchema = z.object({
 }
 )
 
-const filesizeLimit = 1024 * 1024 * 1; // 1mb
+const FILE_SIZE_LIMIT = 1024 * 1024 * 10; // 10mb
+const ACCEPTED_IMAGE_TYPES = [
+    'image/jpeg',
+    'image/jpg',
+    'image/png',
+    'image/webp',
+    'application/pdf'
+]
 
-const identityDetailsSchema = z.object({
+export const identityDetailsSchema = z.object({
     pan_number: z.string(),
-    aadhar_number: z.string(),
-    aadhar_image: z.instanceof(File).refine(file => {
-        const allowedTypes: { [key: string]: boolean } = {
-            "image/jpeg": true,
-            "image/png": true,
-            "application/pdf": true,
-        };
-        return allowedTypes[file.type]
-    },
-        {
-            message: "Invalid file type. Allowed types: .jpeg, .png, .pdf"
-        }
-    ).refine(file => (file.size <= filesizeLimit)),
-    pan_image: z.instanceof(File).refine(file => {
-        const allowedTypes: { [key: string]: boolean } = {
-            "image/jpeg": true,
-            "image/png": true,
-            "application/pdf": true,
-        };
-        return allowedTypes[file.type]
-    },
-        {
-            message: "Invalid file type. Allowed types: .jpeg, .png, .pdf"
-        }
-    ).refine(file => (file.size <= filesizeLimit)),
-
+    aadhaar_number: z.string(),
+    aadhaar_image: z.any()
+        .refine((files) => files?.length >= 1, { message: "This field is required" })
+        .refine((files) => ACCEPTED_IMAGE_TYPES.includes(files?.[0]?.type), { message: "Invalid file type" })
+        .refine((files) => files?.[0]?.size <= FILE_SIZE_LIMIT, { message: "File size should be less than 10mb" }),
+    pan_image: z.any()
+        .refine((files) => { return (files?.length >= 1) }, { message: "This field is required" })
+        .refine((files) => ACCEPTED_IMAGE_TYPES.includes(files?.[0]?.type), { message: "Invalid file type" })
+        .refine((files) => files?.[0]?.size <= FILE_SIZE_LIMIT, { message: "File size should be less than 10mb" }),
 })
 
-const bankDetailsSchema = z.object({
+export const bankDetailsSchema = z.object({
     bank_name: z.string().min(1).max(50),
     account_holder_name: z.string().min(1).max(50),
     account_number: z.string().min(1).max(50),
@@ -66,7 +63,7 @@ const bankDetailsSchema = z.object({
     branch: z.string().min(1).max(50)
 })
 
-const addressSchema = z.object({
+export const addressSchema = z.object({
     house_number: z.string().min(1).max(50),
     street_name: z.string().min(1).max(50),
     land_mark: z.string().min(1).max(50),

@@ -64,7 +64,7 @@ model Identity {
   pan_image      String
   aadhaar_number String   @unique
   aadhaar_image  String
-  User           User?
+  users          User?
   created_at     DateTime @default(now())
 
   @@map("indentities")
