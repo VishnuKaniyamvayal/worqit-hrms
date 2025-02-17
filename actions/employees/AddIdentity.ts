@@ -2,8 +2,8 @@
 
 import { getPrismaClient } from "@/lib/prisma";
 import { tenantId } from "@/lib/tenants";
-import { identityDetailsSchema } from "@/schema/AddEmployee";
 import { authOptions } from "@/utils/authOptions";
+import { UserType } from "@prisma/client";
 import { getServerSession } from "next-auth";
 
 export async function AddIdentity(formData: FormData, user_id: string) {
@@ -21,6 +21,11 @@ export async function AddIdentity(formData: FormData, user_id: string) {
     }
 
     const user = await getServerSession(authOptions);
+
+    // role validation
+    if (user?.user.role !== UserType.ADMIN && user?.user.role !== UserType.MANAGER) {
+        throw new Error("Not authorized");
+    }
 
     if (!user) {
         throw new Error("Not authenticated")

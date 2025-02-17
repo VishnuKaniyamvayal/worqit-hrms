@@ -94,19 +94,19 @@ const BasicDetails = ({ session, formState, updateFormState }: { session: Sessio
     const form = useForm<z.infer<typeof basicDetailsSchema>>({
         resolver: zodResolver(basicDetailsSchema),
         defaultValues: {
-            employee_id: "",
+            employee_id: formState["basic"]?.employee_id || "",
             user_type: UserType.EMPLOYEE,
-            employee_name: "",
-            mobile_number: "",
-            blood_group: "",
-            email: "",
+            employee_name: formState["basic"]?.employee_name || "",
+            mobile_number: formState["basic"]?.mobile_number || "",
+            blood_group: formState["basic"]?.blood_group || "",
+            email: formState["basic"]?.email || "",
             password: "123456789",
             confirm_password: "123456789",
-            profile: "",
+            profile: formState["basic"]?.profile || "",
             dob: new Date(),
             date_of_joining: new Date(),
-            branch_id: "",
-            designation_id: "",
+            branch_id: "", // TODO: Branch id not needed
+            designation_id: formState["basic"]?.designation_id || "",
         },
     })
 
@@ -119,7 +119,7 @@ const BasicDetails = ({ session, formState, updateFormState }: { session: Sessio
         mutationFn: AddBasicDetails,
         onSuccess: (response) => {
             toast.success("Progress Saved", { id: "basic-details" })
-            updateFormState("basic", response)
+            updateFormState("basic", response, true)
         },
         onError: () => {
             toast.success("Something went wrong", { id: "basic-details" })
@@ -145,7 +145,7 @@ const BasicDetails = ({ session, formState, updateFormState }: { session: Sessio
                             ))}
                     </div>
                     <div className='flex flex-1 justify-end'>
-                        <Button type="submit">Submit</Button>
+                        <Button type="submit">Next</Button>
                     </div>
                 </form>
             </Form>

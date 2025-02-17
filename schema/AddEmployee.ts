@@ -66,10 +66,10 @@ export const bankDetailsSchema = z.object({
 export const addressSchema = z.object({
     house_number: z.string().min(1).max(50),
     street_name: z.string().min(1).max(50),
-    land_mark: z.string().min(1).max(50),
+    landmark: z.string().min(1).max(50),
     district: z.string().min(1).max(50),
     state: z.string().min(1).max(50),
     country: z.string().min(1).max(50),
-    pin_code: z.string().min(1).max(50),
+    pincode: z.string().min(1).max(50),
     emergency_phone: z.string().min(1).max(50)
 })

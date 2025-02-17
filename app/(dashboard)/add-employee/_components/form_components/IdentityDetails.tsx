@@ -14,18 +14,15 @@ import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { useMutation } from '@tanstack/react-query'
 import { AddIdentity } from '@/actions/employees/AddIdentity'
-import { getRandomValues } from 'crypto'
 
 
-
-
-const IdentityDetails = ({ session, formState, updateFormState }: { session: Session | null, formState: any, updateFormState: any }) => {
+const IdentityDetails = ({ formState, updateFormState }: { session: Session | null, formState: any, updateFormState: any }) => {
 
     const form = useForm<z.infer<typeof identityDetailsSchema>>({
         resolver: zodResolver(identityDetailsSchema),
         defaultValues: {
-            aadhaar_number: "",
-            pan_number: ""
+            aadhaar_number: formState["identity"]?.aadhaar_number || "",
+            pan_number: formState["identity"]?.pan_number || "",
         }
     })
 
@@ -62,6 +59,10 @@ const IdentityDetails = ({ session, formState, updateFormState }: { session: Ses
             form: values,
             user_id: formState["basic"].id
         })
+        updateFormState("identity", {
+            pan_number: values.pan_number,
+            aadhaar_number: values.aadhaar_number
+        })
     }
 
     const saveMutation = useMutation({
@@ -84,7 +85,7 @@ const IdentityDetails = ({ session, formState, updateFormState }: { session: Ses
         },
         onSuccess: (response) => {
             toast.success("Progress Saved", { id: "iden-details" })
-            updateFormState("identity", response)
+            updateFormState("identity", response, true)
         },
         onError: () => {
             toast.success("Something went wrong", { id: "iden-details" })
@@ -110,7 +111,7 @@ const IdentityDetails = ({ session, formState, updateFormState }: { session: Ses
                             ))}
                     </div>
                     <div className='flex flex-1 justify-end'>
-                        <Button type="submit">Submit</Button>
+                        <Button type="submit">Next</Button>
                     </div>
                 </form>
             </Form>

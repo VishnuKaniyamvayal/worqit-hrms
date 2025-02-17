@@ -1,7 +1,7 @@
 "use client"
 
 import { Form } from '@/components/ui/form'
-import { bankDetailsSchema, basicDetailsSchema } from '@/schema/AddEmployee'
+import { bankDetailsSchema } from '@/schema/AddEmployee'
 import { formFieldDetails } from '@/types/FormFields'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Session } from 'next-auth'
@@ -43,11 +43,11 @@ const BankDetails = ({ session, formState, updateFormState }: { session: Session
     const form = useForm<z.infer<typeof bankDetailsSchema>>({
         resolver: zodResolver(bankDetailsSchema),
         defaultValues: {
-            account_holder_name: "",
-            account_number: "",
-            bank_name: "",
-            branch: "",
-            ifsc_code: ""
+            account_holder_name: formState["bank"]?.account_holder_name || "",
+            account_number: formState["bank"]?.account_number || "",
+            bank_name: formState["bank"]?.bank_name || "",
+            branch: formState["bank"]?.branch || "",
+            ifsc_code: formState["bank"]?.ifsc_code || "",
         },
     })
 
@@ -67,7 +67,7 @@ const BankDetails = ({ session, formState, updateFormState }: { session: Session
         }) => AddBankDetails(data.form, data.user_id),
         onSuccess: (response) => {
             toast.success("Progress Saved", { id: "basic-details" })
-            updateFormState("bank", response)
+            updateFormState("bank", response, true)
         },
         onError: () => {
             toast.success("Something went wrong", { id: "basic-details" })
@@ -94,7 +94,7 @@ const BankDetails = ({ session, formState, updateFormState }: { session: Session
                             ))}
                     </div>
                     <div className='flex flex-1 justify-end'>
-                        <Button type="submit">Submit</Button>
+                        <Button type="submit">Next</Button>
                     </div>
                 </form>
             </Form>
