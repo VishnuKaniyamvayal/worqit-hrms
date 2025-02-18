@@ -133,7 +133,7 @@ export default function DataTable<TData, TValue>({ columns, data, searchableFiel
                             <TableRow key={headerGroup.id}>
                                 {headerGroup.headers.map((header) => {
                                     return (
-                                        <TableHead key={header.id}>
+                                        <TableHead key={header.id} className="">
                                             {header.isPlaceholder
                                                 ? null
                                                 : flexRender(

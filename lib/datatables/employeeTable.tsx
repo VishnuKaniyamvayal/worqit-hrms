@@ -1,9 +1,11 @@
 "use client"
+
 import UserProfileName from "@/app/(dashboard)/employees/_components/employees-table/UserProfileName";
 import { Button } from "@/components/ui/button";
 import { Employee } from "@/types/employeeTable";
 import { ColumnDef } from "@tanstack/react-table";
 import { Copy } from "lucide-react";
+import Link from "next/link";
 import { toast } from "sonner";
 
 export const employeeTable: ColumnDef<Employee>[] = [
@@ -17,6 +19,11 @@ export const employeeTable: ColumnDef<Employee>[] = [
         cell: () => null,
     },
     {
+        accessorKey: "id",
+        header: () => null,
+        cell: () => null,
+    },
+    {
         accessorKey: "profile",
         header: () => (<h5 className="text-center">Employee Name</h5>),
         cell: ({ row }) => {
@@ -26,7 +33,7 @@ export const employeeTable: ColumnDef<Employee>[] = [
         }
     },
     {
-        accessorKey: "designation",
+        accessorKey: "designation.designation",
         header: "Designation",
     },
     {
@@ -34,7 +41,7 @@ export const employeeTable: ColumnDef<Employee>[] = [
         header: "Email",
         cell: ({ row }) => {
             const handleCopy = (e: React.MouseEvent) => {
-                e.stopPropagation(); // Prevent event bubbling
+                e.stopPropagation();
                 navigator.clipboard.writeText(row.getValue("email"))
                 toast.success("Copied to clipboard")
             };
@@ -69,6 +76,18 @@ export const employeeTable: ColumnDef<Employee>[] = [
     {
         accessorKey: "date_of_joining",
         header: "Date of joining",
+        cell: ({ row }) => {
+            const dateOfJoining = row.getValue("date_of_joining") as Date
+            const date = new Date(dateOfJoining)
+            const day = date.getDate()
+            const month = date.toLocaleString("en-US", { month: "short" })
+            const year = date.getFullYear()
+            return (
+                <div>
+                    {`${day}/ ${month}/ ${year}`}
+                </div>
+            )
+        }
     },
     {
         accessorKey: "mobile_number",
@@ -77,7 +96,7 @@ export const employeeTable: ColumnDef<Employee>[] = [
     {
         id: "Actions",
         header: () => <div>Action</div>,
-        cell: () => <Button variant={"outline"}>View</Button>,
+        cell: ({ row }) => <Link href={`employee/ + ${row.getValue("id")}`}><Button variant={"outline"}>View</Button></Link>,
     },
 ]
 
@@ -88,6 +107,11 @@ export const employeeTableMobile: ColumnDef<Employee>[] = [
     },
     {
         accessorKey: "employee_name",
+        header: () => null,
+        cell: () => null,
+    },
+    {
+        accessorKey: "id",
         header: () => null,
         cell: () => null,
     },
@@ -115,6 +139,6 @@ export const employeeTableMobile: ColumnDef<Employee>[] = [
     {
         id: "Actions",
         header: () => <div>Action</div>,
-        cell: () => <Button variant={"outline"}>View</Button>,
+        cell: ({ row }) => <Link href={`employee/${row.getValue("id")}`}><Button variant={"outline"}>View</Button></Link>,
     },
 ]
