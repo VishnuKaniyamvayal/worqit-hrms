@@ -7,7 +7,7 @@ import { buttonVariants } from "./ui/button"
 import { usePathname } from "next/navigation"
 import { Sheet, SheetTrigger, SheetContent } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Logo from "./Logo"
 
 
@@ -33,12 +33,13 @@ const routes = [
 const DesktopSidebar = () => {
     const pathName = usePathname()
 
-    const activeRoute = routes.find((route) => {
-        if (route.href === "/") {
-            return pathName === "/";
+    const isActiveRoute = (route: string) => {
+        if (route == "/") {
+            return pathName === "/"
         }
-        return pathName.startsWith(`/${route.href}`);
-    });
+
+        return pathName.startsWith(route)
+    }
 
     return (
         <div className="hidden max-w-[280px] min-w-[280px] overflow-hidden md:block bg-primary/5 dark:bg-secondary/50 dark:text-foreground text-muted-foreground border-r-2 border-separate">
@@ -49,7 +50,7 @@ const DesktopSidebar = () => {
                 {
                     routes.map((route) => (
                         <Link className={buttonVariants({
-                            variant: activeRoute?.href === route.href ?
+                            variant: isActiveRoute(route.href) ?
                                 "sidebarActiveItem" :
                                 "sidebarItem"
                         })} key={route.href} href={route.href}>
