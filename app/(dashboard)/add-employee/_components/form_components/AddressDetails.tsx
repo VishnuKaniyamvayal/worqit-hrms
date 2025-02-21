@@ -11,9 +11,9 @@ import { Form } from "@/components/ui/form"
 import { toast } from "sonner"
 import { useMutation } from "@tanstack/react-query"
 import { AddAddress, updateAddress } from "@/actions/employees/AddAddress"
-import { Session } from "next-auth"
 import { useState } from "react"
-import { useRouter } from "next/router"
+import { useRouter } from "next/navigation"
+import { Edit } from "lucide-react"
 
 export const formFields: formFieldDetails[] = [
     {
@@ -53,8 +53,9 @@ export const formFields: formFieldDetails[] = [
 ]
 
 
-const AddressDetails = ({ formState, updateFormState }: { session: Session | null, formState: any, updateFormState: any }) => {
+const AddressDetails = ({ formState, updateFormState, isProfileView = false }: { formState: any, updateFormState: any, isProfileView?: boolean }) => {
 
+    const [allDisabled, setAllDisabled] = useState(isProfileView)
     const router = useRouter();
 
     const form = useForm<z.infer<typeof addressSchema>>({
@@ -79,12 +80,15 @@ const AddressDetails = ({ formState, updateFormState }: { session: Session | nul
                 id: formState["address"].id
             })
         }
-        saveMutation.mutate({
-            form: values,
-            user_id: formState["basic"].id
-        })
-
-        router.push("/employees")
+        else {
+            saveMutation.mutate({
+                form: values,
+                user_id: formState["basic"].id
+            })
+        }
+        if (!isProfileView) {
+            router.push("/employees")
+        }
 
     }
 
@@ -123,10 +127,16 @@ const AddressDetails = ({ formState, updateFormState }: { session: Session | nul
             <Form {...form}>
                 <form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
                     <div className='grid grid-cols-2 lg:grid-cols-4 max-w-[800px] gap-4'>
+                        {isProfileView &&
+                            <div className='col-span-full flex justify-end'>
+                                <Button variant={"ghost"} type='button' onClick={() => { setAllDisabled(false) }}><Edit className='text-primary' />Edit</Button>
+                            </div>
+                        }
                         {
                             formFields.map(({ render, ...params }, index) => (
                                 <FormInputItem
                                     form={form}
+                                    disabled={allDisabled}
                                     key={index}
                                     {...params}
                                 >
@@ -137,7 +147,7 @@ const AddressDetails = ({ formState, updateFormState }: { session: Session | nul
                             ))}
                     </div>
                     <div className='flex flex-1 justify-end'>
-                        <Button type="submit">Create Employee</Button>
+                        <Button type="submit" disabled={saveMutation.isPending || updateMutation.isPending || allDisabled}>{isProfileView ? "Update" : "Create Employee"}</Button>
                     </div>
                 </form>
             </Form>

@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { tenants } from "./lib/tenants";
 import { getToken } from "next-auth/jwt";
-import bcrypt from "bcrypt"
 import { roleProtectedRoutes } from "./lib/roles";
 
 

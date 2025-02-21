@@ -5,7 +5,7 @@ import { bankDetailsSchema } from '@/schema/AddEmployee'
 import { formFieldDetails } from '@/types/FormFields'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Session } from 'next-auth'
-import React from 'react'
+import React, { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import FormInputItem from './FormInputItem'
@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { useMutation } from '@tanstack/react-query'
 import { AddBankDetails, updateBankDetails } from '@/actions/employees/AddBankDetails'
+import { Edit } from 'lucide-react'
 
 const formFields: formFieldDetails[] = [
     {
@@ -38,7 +39,9 @@ const formFields: formFieldDetails[] = [
         label: "Branch",
     },
 ]
-const BankDetails = ({ session, formState, updateFormState }: { session: Session | null, formState: any, updateFormState: any }) => {
+const BankDetails = ({ formState, updateFormState, isProfileView = false }: { formState: any, updateFormState: any, isProfileView?: boolean }) => {
+    const [allDisabled, setAllDisabled] = useState(isProfileView)
+
 
     const form = useForm<z.infer<typeof bankDetailsSchema>>({
         resolver: zodResolver(bankDetailsSchema),
@@ -92,15 +95,20 @@ const BankDetails = ({ session, formState, updateFormState }: { session: Session
         }
     })
 
-
     return (
         <div className='border rounded-lg flex flex-1 py-4 px-5'>
             <Form {...form}>
                 <form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
                     <div className='grid grid-cols-2 lg:grid-cols-4 max-w-[800px] gap-4'>
+                        {isProfileView &&
+                            <div className='col-span-full flex justify-end'>
+                                <Button variant={"ghost"} type='button' onClick={() => { setAllDisabled(false) }}><Edit className='text-primary' />Edit</Button>
+                            </div>
+                        }
                         {
                             formFields.map(({ render, ...params }, index) => (
                                 <FormInputItem
+                                    disabled={allDisabled}
                                     form={form}
                                     key={index}
                                     {...params}
@@ -112,7 +120,7 @@ const BankDetails = ({ session, formState, updateFormState }: { session: Session
                             ))}
                     </div>
                     <div className='flex flex-1 justify-end'>
-                        <Button type="submit">{!!formState?.["bank"]?.id ? "Update" : "Next"}</Button>
+                        <Button type="submit" disabled={saveMutation.isPending || updateMutation.isPending || allDisabled}>{!!formState?.["bank"]?.id ? "Update" : "Next"}</Button>
                     </div>
                 </form>
             </Form>

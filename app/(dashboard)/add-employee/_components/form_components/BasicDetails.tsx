@@ -1,6 +1,6 @@
 "use client"
 
-import React from 'react'
+import React, { useState } from 'react'
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
@@ -14,82 +14,88 @@ import FormInputItem from './FormInputItem'
 import { formFieldDetails } from '@/types/FormFields'
 import { DatePicker } from '@/components/DatePicker'
 import SelectComponent from '@/components/SelectItem'
-import { Session } from 'next-auth'
 import { Input } from '@/components/ui/input'
 import { useMutation } from '@tanstack/react-query'
 import { AddBasicDetails, UpdateBasicDetails } from '@/actions/employees/AddEmployee'
 import { toast } from 'sonner'
+import { Edit } from 'lucide-react'
 
-export const formFields: formFieldDetails[] = [
-    {
-        name: "employee_id",
-        placeholder: 'emp123',
-        label: "Employee Id",
-        description: 'Enter your custom id'
-    },
-    {
-        name: "employee_name",
-        placeholder: 'John',
-        label: "Employee Name",
-    },
-    {
-        name: "email",
-        placeholder: 'person@company.com',
-        label: "Email",
-    },
-    {
-        name: "mobile_number",
-        placeholder: '+91948768XXXX',
-        label: "Mobile Number",
-    },
-    {
-        name: "blood_group",
-        placeholder: 'AB+ve',
-        label: "Blood Group",
-    },
-    {
-        name: "password",
-        placeholder: "Minimum 8 digits",
-        label: "Temporary Password",
-    },
-    {
-        name: "confirm_password",
-        label: "Re-enter Password",
-    },
-    {
-        name: "dob",
-        label: "Date of Birth",
-        placeholder: "Enter a date",
-        render: <DatePicker />
-    },
-    {
-        name: "date_of_joining",
-        label: "Date of joining",
-        placeholder: "Select a Date",
-        render: <DatePicker />
-    },
-    {
-        name: "profile",
-        label: "Profile Image",
-        placeholder: "Select",
-        render: <Input type="file" about='select' />
-    },
-    {
-        name: "designation_id",
-        label: "Designation",
-        placeholder: "Select",
-        render: <SelectComponent
-            items={[
-                {
-                    value: "1",
-                    name: "SDE 1"
-                }
-            ]}
-        />
-    },
-]
+const BasicDetails = ({ formState, updateFormState, isProfileView = false }: { formState: any, updateFormState: any, isProfileView?: boolean }) => {
+    const [allDisabled, setAllDisabled] = useState(isProfileView)
+    const formFields: formFieldDetails[] = [
+        {
+            name: "employee_id",
+            placeholder: 'emp123',
+            label: "Employee Id",
+            description: 'Enter your custom id'
+        },
+        {
+            name: "employee_name",
+            placeholder: 'John',
+            label: "Employee Name",
+        },
+        {
+            name: "email",
+            placeholder: 'person@company.com',
+            label: "Email",
+        },
+        {
+            name: "mobile_number",
+            placeholder: '+91948768XXXX',
+            label: "Mobile Number",
+        },
+        {
+            name: "blood_group",
+            placeholder: 'AB+ve',
+            label: "Blood Group",
+        },
+        {
+            name: "dob",
+            label: "Date of Birth",
+            placeholder: "Enter a date",
+            render: <DatePicker disabled={allDisabled} />
+        },
+        {
+            name: "date_of_joining",
+            label: "Date of joining",
+            placeholder: "Select a Date",
+            render: <DatePicker disabled={allDisabled} />
+        },
+        {
+            name: "profile",
+            label: "Profile Image",
+            placeholder: "Select",
+            render: <Input type="file" about='select' disabled={allDisabled} />
+        },
+        {
+            name: "designation_id",
+            label: "Designation",
+            placeholder: "Select",
+            render: <SelectComponent
+                disabled={allDisabled}
+                items={[
+                    {
+                        value: "1",
+                        name: "SDE 1"
+                    }
+                ]}
+            />
+        },
+    ]
 
-const BasicDetails = ({ session, formState, updateFormState }: { session: Session | null, formState: any, updateFormState: any }) => {
+    if (!isProfileView) {
+        formFields.push({
+            name: "password",
+            placeholder: "Minimum 8 digits",
+            label: "Temporary Password",
+        },
+            {
+                name: "confirm_password",
+                label: "Re-enter Password",
+            })
+    }
+
+
 
     const form = useForm<z.infer<typeof basicDetailsSchema>>({
         resolver: zodResolver(basicDetailsSchema),
@@ -150,10 +156,16 @@ const BasicDetails = ({ session, formState, updateFormState }: { session: Sessio
             <Form {...form}>
                 <form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
                     <div className='grid grid-cols-2 lg:grid-cols-4 max-w-[800px] gap-4'>
+                        {isProfileView &&
+                            <div className='col-span-full flex justify-end'>
+                                <Button variant={"ghost"} type='button' onClick={() => { setAllDisabled(false) }}><Edit className='text-primary' />Edit</Button>
+                            </div>
+                        }
                         {
                             formFields.map(({ render, ...params }, index) => (
                                 <FormInputItem
                                     form={form}
+                                    disabled={allDisabled}
                                     key={index}
                                     {...params}
                                 >
@@ -164,7 +176,10 @@ const BasicDetails = ({ session, formState, updateFormState }: { session: Sessio
                             ))}
                     </div>
                     <div className='flex flex-1 justify-end'>
-                        <Button type="submit">{!!formState?.["basic"]?.id ? "Update" : "Next"}</Button>
+                        <Button type="submit"
+                            disabled={allDisabled || saveMutation.isPending || updateMutation.isPending}>
+                            {!!formState?.["basic"]?.id ? "Update" : "Next"}
+                        </Button>
                     </div>
                 </form>
             </Form>

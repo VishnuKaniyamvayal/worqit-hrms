@@ -42,7 +42,7 @@ const DesktopSidebar = () => {
     }
 
     return (
-        <div className="hidden max-w-[280px] min-w-[280px] overflow-hidden md:block bg-primary/5 dark:bg-secondary/50 dark:text-foreground text-muted-foreground border-r-2 border-separate">
+        <div className="hidden max-w-[280px] min-w-[280px] overflow-hidden lg:block bg-primary/5 dark:bg-secondary/50 dark:text-foreground text-muted-foreground border-r-2 border-separate">
             {/* logo */}
             <Logo />
             <Separator />
@@ -72,7 +72,7 @@ export function MobileSideBar() {
     ))
 
     return (
-        <div className={"md:hidden bg-background border-separate"}>
+        <div className={"lg:hidden bg-background border-separate"}>
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
                 <SheetTrigger asChild>
                     <Button variant={"ghost"} size={"icon"}>

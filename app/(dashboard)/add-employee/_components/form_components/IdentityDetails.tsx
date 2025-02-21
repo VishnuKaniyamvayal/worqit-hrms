@@ -6,7 +6,7 @@ import { identityDetailsSchema } from '@/schema/AddEmployee'
 import { formFieldDetails } from '@/types/FormFields'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Session } from 'next-auth'
-import React from 'react'
+import React, { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import FormInputItem from './FormInputItem'
@@ -14,9 +14,12 @@ import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { useMutation } from '@tanstack/react-query'
 import { AddIdentity, updateIdentity } from '@/actions/employees/AddIdentity'
+import { Edit } from 'lucide-react'
 
 
-const IdentityDetails = ({ formState, updateFormState }: { session: Session | null, formState: any, updateFormState: any }) => {
+const IdentityDetails = ({ formState, updateFormState, isProfileView = false }: { formState: any, updateFormState: any, isProfileView?: boolean }) => {
+
+    const [allDisabled, setAllDisabled] = useState(isProfileView)
 
     const form = useForm<z.infer<typeof identityDetailsSchema>>({
         resolver: zodResolver(identityDetailsSchema),
@@ -40,6 +43,7 @@ const IdentityDetails = ({ formState, updateFormState }: { session: Session | nu
             name: "aadhaar_image",
             render: <Input
                 type='file'
+                disabled={allDisabled}
                 {...form.register('aadhaar_image')}
             />
         },
@@ -48,6 +52,7 @@ const IdentityDetails = ({ formState, updateFormState }: { session: Session | nu
             name: "pan_image",
             render: <Input
                 type='file'
+                disabled={allDisabled}
                 {...form.register('pan_image')}
             />
         },
@@ -125,10 +130,16 @@ const IdentityDetails = ({ formState, updateFormState }: { session: Session | nu
             <Form {...form}>
                 <form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
                     <div className='grid grid-cols-2 lg:grid-cols-4 max-w-[800px] gap-4'>
+                        {isProfileView &&
+                            <div className='col-span-full flex justify-end'>
+                                <Button variant={"ghost"} type='button' onClick={() => { setAllDisabled(false) }}><Edit className='text-primary' />Edit</Button>
+                            </div>
+                        }
                         {
                             formFields.map(({ render, ...params }, index) => (
                                 <FormInputItem
                                     form={form}
+                                    disabled={allDisabled}
                                     key={index}
                                     {...params}
                                 >
@@ -139,7 +150,7 @@ const IdentityDetails = ({ formState, updateFormState }: { session: Session | nu
                             ))}
                     </div>
                     <div className='flex flex-1 justify-end'>
-                        <Button type="submit">{!!formState?.["identity"]?.id ? "Update" : "Next"}</Button>
+                        <Button type="submit" disabled={saveMutation.isPending || updateMutation.isPending || allDisabled}>{!!formState?.["identity"]?.id ? "Update" : "Next"}</Button>
                     </div>
                 </form>
             </Form>

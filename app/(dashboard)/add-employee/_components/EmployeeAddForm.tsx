@@ -49,22 +49,22 @@ const EmployeeAddForm = ({ user }: { user: Session | null }) => {
         {
             tab_id: "basic",
             tabName: "Basic Details",
-            component: <BasicDetails session={user} formState={formState} updateFormState={updateFormState} />
+            component: <BasicDetails formState={formState} updateFormState={updateFormState} />
         },
         {
             tab_id: "bank",
             tabName: "Bank Details",
-            component: <BankDetails session={user} formState={formState} updateFormState={updateFormState} />
+            component: <BankDetails formState={formState} updateFormState={updateFormState} />
         },
         {
             tab_id: "identity",
             tabName: "Identity Details",
-            component: <IdentityDetails session={user} formState={formState} updateFormState={updateFormState} />
+            component: <IdentityDetails formState={formState} updateFormState={updateFormState} />
         },
         {
             tab_id: "address",
             tabName: "Address Details",
-            component: <AddressDetails session={user} formState={formState} updateFormState={updateFormState} />
+            component: <AddressDetails formState={formState} updateFormState={updateFormState} />
         }
     ]
 

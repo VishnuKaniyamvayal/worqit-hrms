@@ -53,7 +53,12 @@ export default function DataTable<TData, TValue>({ columns, data, searchableFiel
         getFilteredRowModel: getFilteredRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
         state: {
-            columnFilters
+            columnFilters,
+        },
+        initialState: {
+            pagination: {
+                pageSize: 7
+            }
         }
     })
 

@@ -14,13 +14,14 @@ import {
 } from "@/components/ui/popover"
 import { FormControl } from "./ui/form"
 
-export function DatePicker({ field, placeholder }: { field?: any, placeholder?: string }) {
+export function DatePicker({ field, placeholder, disabled = false }: { field?: any, placeholder?: string, disabled?: boolean }) {
     return (
         <div className="flex">
             <Popover>
                 <PopoverTrigger asChild>
                     <FormControl>
                         <Button
+                            disabled={disabled}
                             variant={"outline"}
                             className={cn(
                                 "w-[240px] pl-3 text-left font-normal",
