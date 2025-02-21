@@ -66,7 +66,6 @@ const DesktopSidebar = () => {
 
 export function MobileSideBar() {
     const [isOpen, setIsOpen] = useState(false)
-
     const pathName = usePathname()
     const activeRoute = routes.find((route) => (
         route.href.length > 0 && pathName.includes(route.href) || routes[0]

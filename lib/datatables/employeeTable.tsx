@@ -96,7 +96,7 @@ export const employeeTable: ColumnDef<Employee>[] = [
     {
         id: "Actions",
         header: () => <div>Action</div>,
-        cell: ({ row }) => <Link href={`employee/ + ${row.getValue("id")}`}><Button variant={"outline"}>View</Button></Link>,
+        cell: ({ row }) => <Link href={`employee/${row.getValue("id")}`}><Button variant={"outline"}>View</Button></Link>,
     },
 ]
 

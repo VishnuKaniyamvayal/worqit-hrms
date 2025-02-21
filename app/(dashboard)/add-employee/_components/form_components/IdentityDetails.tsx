@@ -13,7 +13,7 @@ import FormInputItem from './FormInputItem'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { useMutation } from '@tanstack/react-query'
-import { AddIdentity } from '@/actions/employees/AddIdentity'
+import { AddIdentity, updateIdentity } from '@/actions/employees/AddIdentity'
 
 
 const IdentityDetails = ({ formState, updateFormState }: { session: Session | null, formState: any, updateFormState: any }) => {
@@ -55,15 +55,43 @@ const IdentityDetails = ({ formState, updateFormState }: { session: Session | nu
 
     const onSubmit = (values: z.infer<typeof identityDetailsSchema>) => {
         toast.loading("Saving...", { id: "iden-details" });
-        saveMutation.mutate({
-            form: values,
-            user_id: formState["basic"].id
-        })
+        if (formState?.["identity"]?.id) {
+            updateMutation.mutate({
+                form: values,
+                id: formState["identity"].id
+            })
+        }
+        else {
+            saveMutation.mutate({
+                form: values,
+                user_id: formState["basic"].id
+            })
+        }
         updateFormState("identity", {
             pan_number: values.pan_number,
             aadhaar_number: values.aadhaar_number
         })
     }
+
+    const updateMutation = useMutation({
+        mutationFn: (data: {
+            form: z.infer<typeof identityDetailsSchema>,
+            id: string
+        }
+        ) => {
+            const formData = new FormData();
+            formData.append('pan_number', data.form.pan_number)
+            formData.append('aadhaar_number', data.form.aadhaar_number)
+
+            if (data.form.pan_image?.[0]) {
+                formData.append('pan_image', data.form.pan_image[0]);
+            }
+            if (data.form.aadhaar_image?.[0]) {
+                formData.append('aadhaar_image', data.form.aadhaar_image[0]);
+            }
+            return updateIdentity(formData, data.id)
+        }
+    })
 
     const saveMutation = useMutation({
         mutationFn: (data: {
@@ -111,7 +139,7 @@ const IdentityDetails = ({ formState, updateFormState }: { session: Session | nu
                             ))}
                     </div>
                     <div className='flex flex-1 justify-end'>
-                        <Button type="submit">Next</Button>
+                        <Button type="submit">{!!formState?.["identity"]?.id ? "Update" : "Next"}</Button>
                     </div>
                 </form>
             </Form>

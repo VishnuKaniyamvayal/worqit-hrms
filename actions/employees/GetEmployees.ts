@@ -7,6 +7,19 @@ import { UserType } from "@prisma/client";
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 
+export const getEmployeeById = async () => {
+    const user = await getServerSession(authOptions);
+
+    if (!user) {
+        throw new Error("User not authenticated")
+    }
+
+    if (user.user.role !== UserType.ADMIN && user.user.role !== UserType.MANAGER) {
+        throw new Error("Not authorized");
+    }
+
+}
+
 export const getAllEmployees = async () => {
 
     const user = await getServerSession(authOptions);

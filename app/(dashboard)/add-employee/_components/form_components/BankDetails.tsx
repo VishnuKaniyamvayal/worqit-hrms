@@ -12,7 +12,7 @@ import FormInputItem from './FormInputItem'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { useMutation } from '@tanstack/react-query'
-import { AddBankDetails } from '@/actions/employees/AddBankDetails'
+import { AddBankDetails, updateBankDetails } from '@/actions/employees/AddBankDetails'
 
 const formFields: formFieldDetails[] = [
     {
@@ -53,14 +53,32 @@ const BankDetails = ({ session, formState, updateFormState }: { session: Session
 
     const onSubmit = (values: z.infer<typeof bankDetailsSchema>) => {
         toast.loading("Saving...", { id: "basic-details" });
-        saveMutation.mutate({
-            form: values,
-            user_id: formState["basic"].id
-        })
+        if (formState?.["bank"]?.id) {
+            updateMutation.mutate({ form: values, id: formState["bank"].id })
+        }
+        else {
+            saveMutation.mutate({
+                form: values,
+                user_id: formState["basic"].id
+            })
+        }
     }
 
-    const saveMutation = useMutation({
+    const updateMutation = useMutation({
+        mutationFn: (data: {
+            form: z.infer<typeof bankDetailsSchema>,
+            id: string
+        }) => updateBankDetails(data.form, data.id),
+        onSuccess: (response) => {
+            toast.success("Progress Saved", { id: "bank-details-u" })
+            updateFormState("bank", response, true)
+        },
+        onError: () => {
+            toast.error("Something went wrong", { id: "bank-details-u" })
+        }
+    })
 
+    const saveMutation = useMutation({
         mutationFn: (data: {
             form: z.infer<typeof bankDetailsSchema>,
             user_id: string
@@ -70,7 +88,7 @@ const BankDetails = ({ session, formState, updateFormState }: { session: Session
             updateFormState("bank", response, true)
         },
         onError: () => {
-            toast.success("Something went wrong", { id: "basic-details" })
+            toast.error("Something went wrong", { id: "basic-details" })
         }
     })
 
@@ -94,7 +112,7 @@ const BankDetails = ({ session, formState, updateFormState }: { session: Session
                             ))}
                     </div>
                     <div className='flex flex-1 justify-end'>
-                        <Button type="submit">Next</Button>
+                        <Button type="submit">{!!formState?.["bank"]?.id ? "Update" : "Next"}</Button>
                     </div>
                 </form>
             </Form>

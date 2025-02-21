@@ -10,8 +10,10 @@ import { Button } from "@/components/ui/button"
 import { Form } from "@/components/ui/form"
 import { toast } from "sonner"
 import { useMutation } from "@tanstack/react-query"
-import { AddAddress } from "@/actions/employees/AddAddress"
+import { AddAddress, updateAddress } from "@/actions/employees/AddAddress"
 import { Session } from "next-auth"
+import { useState } from "react"
+import { useRouter } from "next/router"
 
 export const formFields: formFieldDetails[] = [
     {
@@ -53,6 +55,8 @@ export const formFields: formFieldDetails[] = [
 
 const AddressDetails = ({ formState, updateFormState }: { session: Session | null, formState: any, updateFormState: any }) => {
 
+    const router = useRouter();
+
     const form = useForm<z.infer<typeof addressSchema>>({
         resolver: zodResolver(addressSchema),
         defaultValues: {
@@ -69,11 +73,35 @@ const AddressDetails = ({ formState, updateFormState }: { session: Session | nul
 
     const onSubmit = (values: z.infer<typeof addressSchema>) => {
         toast.loading("Saving...", { id: "add-details" });
+        if (formState?.["address"]?.id) {
+            updateMutation.mutate({
+                form: values,
+                id: formState["address"].id
+            })
+        }
         saveMutation.mutate({
             form: values,
             user_id: formState["basic"].id
         })
+
+        router.push("/employees")
+
     }
+
+    const updateMutation = useMutation({
+        mutationFn: (data: {
+            form: z.infer<typeof addressSchema>,
+            id: string
+        }) => updateAddress(data.form, data.id),
+
+        onSuccess: (response) => {
+            toast.success("Progress Saved", { id: "add-details-u" })
+            updateFormState("address", response)
+        },
+        onError: (response) => {
+            toast.error("Something went wrong ", { id: "add-details-u" })
+        }
+    })
 
     const saveMutation = useMutation({
         mutationFn: (data: {
@@ -83,10 +111,10 @@ const AddressDetails = ({ formState, updateFormState }: { session: Session | nul
         onSuccess: (response) => {
             toast.success("Progress Saved", { id: "add-details" })
             updateFormState("address", response)
-            // TODO REDIRECT TO THE EMPLOYEES PAGE
+
         },
         onError: () => {
-            toast.success("Something went wrong", { id: "add-details" })
+            toast.error("Something went wrong", { id: "add-details" })
         }
     })
 
@@ -109,7 +137,7 @@ const AddressDetails = ({ formState, updateFormState }: { session: Session | nul
                             ))}
                     </div>
                     <div className='flex flex-1 justify-end'>
-                        <Button type="submit">Submit</Button>
+                        <Button type="submit">Create Employee</Button>
                     </div>
                 </form>
             </Form>

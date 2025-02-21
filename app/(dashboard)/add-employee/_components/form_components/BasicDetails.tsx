@@ -17,7 +17,7 @@ import SelectComponent from '@/components/SelectItem'
 import { Session } from 'next-auth'
 import { Input } from '@/components/ui/input'
 import { useMutation } from '@tanstack/react-query'
-import { AddBasicDetails } from '@/actions/employees/AddEmployee'
+import { AddBasicDetails, UpdateBasicDetails } from '@/actions/employees/AddEmployee'
 import { toast } from 'sonner'
 
 export const formFields: formFieldDetails[] = [
@@ -112,7 +112,15 @@ const BasicDetails = ({ session, formState, updateFormState }: { session: Sessio
 
     const onSubmit = (values: z.infer<typeof basicDetailsSchema>) => {
         toast.loading("Saving...", { id: "basic-details" });
-        saveMutation.mutate(values)
+        if (formState?.["basic"]?.id) {
+            updateMutation.mutate({
+                form: values,
+                user_id: formState?.["basic"]?.id
+            })
+        }
+        else {
+            saveMutation.mutate(values)
+        }
     }
 
     const saveMutation = useMutation({
@@ -123,6 +131,17 @@ const BasicDetails = ({ session, formState, updateFormState }: { session: Sessio
         },
         onError: () => {
             toast.success("Something went wrong", { id: "basic-details" })
+        }
+    })
+
+    const updateMutation = useMutation({
+        mutationFn: (data: { form: z.infer<typeof basicDetailsSchema>, user_id: string }) => UpdateBasicDetails(data.form, data.user_id),
+        onSuccess: (response) => {
+            toast.success("Progress Saved", { id: "basic-details-u" })
+            updateFormState("basic", response, true)
+        },
+        onError: () => {
+            toast.error("Something went wrong", { id: "basic-details-u" })
         }
     })
 
@@ -145,7 +164,7 @@ const BasicDetails = ({ session, formState, updateFormState }: { session: Sessio
                             ))}
                     </div>
                     <div className='flex flex-1 justify-end'>
-                        <Button type="submit">Next</Button>
+                        <Button type="submit">{!!formState?.["basic"]?.id ? "Update" : "Next"}</Button>
                     </div>
                 </form>
             </Form>

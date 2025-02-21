@@ -52,3 +52,60 @@ export async function AddBasicDetails(form: z.infer<typeof basicDetailsSchema>) 
 
     return response
 }
+
+export async function UpdateBasicDetails(form: z.infer<typeof basicDetailsSchema>, user_id: string) {
+
+    const { success, data } = basicDetailsSchema.safeParse(form)
+
+    const user = await getServerSession(authOptions);
+
+    if (!user_id) {
+        throw new Error("Something went wrong")
+    }
+
+    if (!success) {
+        throw new Error("Invalid Data")
+    }
+
+    // // authenticate user
+    if (!user) {
+        throw new Error("User not authenticated");
+    }
+    // role validation
+    if (user.user.role !== UserType.ADMIN && user.user.role !== UserType.MANAGER) {
+        throw new Error("Not authorized");
+    }
+
+    // role validation
+    if (user.user.role !== UserType.ADMIN && user.user.role !== UserType.MANAGER) {
+        throw new Error("Not authorized");
+    }
+
+    const hashedPassword = String(bcrypt.hashSync(data.password, 10))
+
+    const response = await getPrismaClient(user.user.tenantId as tenantId).user.update({
+        where: {
+            id: user_id
+        },
+        data: {
+            employee_id: data.employee_id,
+            employee_name: data.employee_name,
+            designation_id: data.designation_id,
+            user_type: data.user_type,
+            mobile_number: data.mobile_number,
+            blood_group: data.blood_group,
+            email: data.email,
+            dob: data.dob,
+            date_of_joining: data.date_of_joining,
+            password: hashedPassword,
+        }
+    })
+
+
+    if (!response) {
+        return new Error("Something went wrong")
+    }
+
+    return response
+
+}

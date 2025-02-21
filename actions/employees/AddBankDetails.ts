@@ -51,3 +51,36 @@ export async function AddBankDetails(form: z.infer<typeof bankDetailsSchema>, us
     return response
 
 }
+
+export async function updateBankDetails(form: z.infer<typeof bankDetailsSchema>, id: string) {
+    const { success, data } = bankDetailsSchema.safeParse(form)
+    const user = await getServerSession(authOptions);
+
+    if (!success) {
+        throw new Error("Invalid Data")
+    }
+
+    if (!user) {
+        throw new Error("User not authenticated");
+    }
+
+    if (user.user.role !== UserType.ADMIN && user.user.role !== UserType.MANAGER) {
+        throw new Error("Not authorized");
+    }
+
+    if (user.user.role !== UserType.ADMIN && user.user.role !== UserType.MANAGER) {
+        throw new Error("Not authorized");
+    }
+
+    const response = await getPrismaClient(user.user.tenantId as tenantId).bankDetail.update({
+        where: {
+            id: id
+        },
+        data: data
+    })
+
+    if (!response) {
+        return new Error("Something went wrong")
+    }
+    return response
+}
