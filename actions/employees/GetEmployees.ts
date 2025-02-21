@@ -7,7 +7,7 @@ import { UserType } from "@prisma/client";
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 
-export const getEmployeeById = async () => {
+export const getEmployeeById = async (id: string) => {
     const user = await getServerSession(authOptions);
 
     if (!user) {
@@ -17,6 +17,20 @@ export const getEmployeeById = async () => {
     if (user.user.role !== UserType.ADMIN && user.user.role !== UserType.MANAGER) {
         throw new Error("Not authorized");
     }
+
+    const userData = await getPrismaClient(user.user.tenantId as tenantId).user.findUnique({
+        where: {
+            id
+        },
+        include: {
+            Address: true,
+            bank_details: true,
+            designation: true,
+            identity: true
+        }
+    })
+
+    return userData
 
 }
 

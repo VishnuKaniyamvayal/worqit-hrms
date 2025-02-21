@@ -7,7 +7,7 @@ import { buttonVariants } from "./ui/button"
 import { usePathname } from "next/navigation"
 import { Sheet, SheetTrigger, SheetContent } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Logo from "./Logo"
 
 
