@@ -1,3 +1,5 @@
+// TODO MAKE ALL BRANCH_IDS REQUIRED
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -32,7 +34,8 @@ model User {
   password        String      @default("123456789")
   dob             DateTime
   date_of_joining DateTime
-  branch_id       String? // TODO: convert to required and then add the branch details
+  branch_id       String?
+  branch          Branch?     @relation(fields: [branch_id], references: [id])
   designation     Designation @relation(fields: [designation_id], references: [id])
   designation_id  String
   identity        Identity?   @relation(fields: [identity_id], references: [id])
@@ -51,6 +54,8 @@ model User {
 model Designation {
   id          String   @id @default(cuid())
   designation String
+  branch_id   String?
+  branch      Branch?  @relation(fields: [branch_id], references: [id])
   employees   User[]
   created_at  DateTime @default(now())
   updated_at  DateTime @updatedAt
@@ -97,4 +102,27 @@ model BankDetail {
   created_at          DateTime @default(now())
 
   @@map("bank_details")
+}
+
+model Shift {
+  id          String   @id @default(uuid())
+  shift_name  String
+  shift_start String
+  shift_end   String
+  branch_id   String?
+  branch      Branch?  @relation(fields: [branch_id], references: [id])
+  created_at  DateTime @default(now())
+
+  @@map("shifts")
+}
+
+model Branch {
+  id          String        @id @default(uuid())
+  branch_name String
+  Designation Designation[]
+  User        User[]
+  Shift       Shift[]
+  created_at  DateTime      @default(now())
+
+  @@map("branches")
 }

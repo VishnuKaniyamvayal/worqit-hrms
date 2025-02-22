@@ -5,7 +5,6 @@ import DesktopSidebar, { MobileSideBar } from '@/components/DesktopSidebar'
 import ModeToggle from '@/components/ModeToggle'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { authOptions } from '@/utils/authOptions'
 import { LogOut } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { useSession } from "next-auth/react"
