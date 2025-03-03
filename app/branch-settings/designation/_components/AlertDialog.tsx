@@ -12,6 +12,7 @@ import {
 import { Button } from "@/components/ui/button"
 
 export function AlerDialog() {
+
     return (
         <AlertDialog>
             <AlertDialogTrigger asChild>

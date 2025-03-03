@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { basicDetailsSchema } from '@/schema/AddEmployee'
-import { UserType } from '@prisma/client'
+import { Branch, UserType } from '@prisma/client'
 import { Button } from "@/components/ui/button"
 import {
     Form
@@ -20,7 +20,7 @@ import { AddBasicDetails, UpdateBasicDetails } from '@/actions/employees/AddEmpl
 import { toast } from 'sonner'
 import { Edit } from 'lucide-react'
 
-const BasicDetails = ({ formState, updateFormState, isProfileView = false }: { formState: any, updateFormState: any, isProfileView?: boolean }) => {
+const BasicDetails = ({ formState, updateFormState, isProfileView = false, branches = [] }: { formState: any, updateFormState: any, isProfileView?: boolean, branches?: Branch[] }) => {
     const [allDisabled, setAllDisabled] = useState(isProfileView)
     const formFields: formFieldDetails[] = [
         {
@@ -68,6 +68,12 @@ const BasicDetails = ({ formState, updateFormState, isProfileView = false }: { f
             render: <Input type="file" about='select' disabled={allDisabled} />
         },
         {
+            name: "profile",
+            label: "Profile Image",
+            placeholder: "Select",
+            render: <Input type="file" about='select' disabled={allDisabled} />
+        },
+        {
             name: "designation_id",
             label: "Designation",
             placeholder: "Select",
@@ -92,7 +98,21 @@ const BasicDetails = ({ formState, updateFormState, isProfileView = false }: { f
             {
                 name: "confirm_password",
                 label: "Re-enter Password",
-            })
+            },
+            {
+                name: "branch_id",
+                label: "Branch",
+                placeholder: "Select",
+                render: <SelectComponent
+                    disabled={isProfileView}
+                    items={branches.map((branch, i) => ({
+                        value: branch.id,
+                        name: branch.branch_name
+                    }))}
+                />
+            },
+        )
+
     }
 
 
@@ -111,7 +131,7 @@ const BasicDetails = ({ formState, updateFormState, isProfileView = false }: { f
             profile: formState["basic"]?.profile || "",
             dob: new Date(),
             date_of_joining: new Date(),
-            branch_id: "", // TODO: Branch id not needed
+            branch_id: "",
             designation_id: formState["basic"]?.designation_id || "",
         },
     })

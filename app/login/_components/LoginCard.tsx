@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label"
 import Link from 'next/link'
 import { signIn } from "next-auth/react"
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 const LoginCard = () => {
     const router = useRouter()
     const [credentials, setCredentials] = useState<{ email: string, password: string }>({
@@ -22,10 +23,6 @@ const LoginCard = () => {
 
     async function handleSubmit(e: any) {
         e.preventDefault()
-
-        const hostname = window.location.hostname
-        const tenantId = hostname.split('.')[0]
-
         const result = await signIn('credentials', {
             email: credentials.email,
             password: '1',
@@ -34,7 +31,7 @@ const LoginCard = () => {
         })
 
         if (result?.error) {
-            console.log('Invalid credentials')
+            toast.error("Invalid Credentials")
         } else {
             router.push('/')
         }

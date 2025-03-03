@@ -21,16 +21,14 @@ export const authOptions: AuthOptions = {
                 }
                 // Get tenant from header
                 const tenant = headers().get('host')?.split('.')[0] as tenantId
-
                 const prisma = getPrismaClient(tenant)
-
-                const user = await prisma.user.findUnique({
+                let user
+                user = await prisma.user.findUnique({
                     where: { email: credentials.email },
                     include: {
                         designation: true
                     }
                 })
-
                 if (!user) return null
 
                 // const hashedPassword = String(bcrypt.hashSync(credentials.password, 10))
@@ -44,7 +42,8 @@ export const authOptions: AuthOptions = {
                     name: user.employee_name,
                     role: user.user_type,
                     employeeId: user.employee_id,
-                    tenantId: tenant
+                    tenantId: tenant,
+                    branchId: user.branch_id as string
                 }
                 return userData
             }
@@ -56,6 +55,7 @@ export const authOptions: AuthOptions = {
                 token.role = user.role
                 token.employeeId = user.employeeId
                 token.tenantId = user.tenantId
+                token.branchId = user.branchId
             }
             return token
         },
@@ -64,6 +64,7 @@ export const authOptions: AuthOptions = {
             session.user.role = token.role;
             session.user.employeeId = token.employeeId;
             session.user.tenantId = token.tenantId;
+            session.user.branchId = token.branchId;
             return session;
         }
     },

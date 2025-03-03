@@ -6,6 +6,7 @@ declare module 'next-auth' {
         role: UserType
         employeeId: string
         tenantId: string
+        branchId: string
     }
 
     interface Session {
@@ -13,6 +14,7 @@ declare module 'next-auth' {
             role: UserType
             employeeId: string
             tenantId: string
+            branchId: string
         }
     }
 }
@@ -22,5 +24,6 @@ declare module 'next-auth/jwt' {
         role: UserType
         employeeId: string
         tenantId: string
+        branchId: string
     }
 }

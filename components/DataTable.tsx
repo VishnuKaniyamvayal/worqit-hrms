@@ -35,9 +35,10 @@ interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
     data: TData[]
     searchableFields?: { key: string, name: string }[]
+    className?: string
 }
 
-export default function DataTable<TData, TValue>({ columns, data, searchableFields = [] }: DataTableProps<TData, TValue>) {
+export default function DataTable<TData, TValue>({ columns, data, searchableFields = [], className = "" }: DataTableProps<TData, TValue>) {
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(
         []
     )
@@ -86,7 +87,7 @@ export default function DataTable<TData, TValue>({ columns, data, searchableFiel
     }
 
     return (
-        <div className="flex flex-col flex-1 gap-5">
+        <div className={`flex flex-col flex-1 gap-5 ${className}`}>
             {/* search */}
             {
                 (searchableFields!.length > 0) &&

@@ -44,7 +44,7 @@ export default async function SettingsLayout({ children }: SettingsLayoutProps) 
                     <aside className="-mx-4 lg:w-1/5">
                         <SidebarNav items={sidebarNavItems} />
                     </aside>
-                    <div className="flex-1 lg:max-w-2xl">
+                    <div className="flex-1 lg:max-w-2xl w-full">
                         {children}
                     </div>
                 </div>

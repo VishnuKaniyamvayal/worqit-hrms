@@ -4,7 +4,6 @@ import { getPrismaClient } from "@/lib/prisma"
 import { tenantId } from "@/lib/tenants"
 import { headers } from "next/headers"
 export async function login() {
-
     const requestHeaders = headers()
     const tenantId = requestHeaders.get('x-tenant') as tenantId
     const prisma = getPrismaClient(tenantId)

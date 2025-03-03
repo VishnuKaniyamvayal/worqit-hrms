@@ -46,37 +46,37 @@ model User {
   bank_details_id String?     @unique
   is_active       Boolean     @default(false)
   date_of_resign  DateTime?
-  created_at      DateTime    @default(now())
+  created_at      DateTime?   @default(now())
 
   @@map("users")
 }
 
 model Designation {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   designation String
   branch_id   String?
-  branch      Branch?  @relation(fields: [branch_id], references: [id])
+  branch      Branch?   @relation(fields: [branch_id], references: [id])
   employees   User[]
-  created_at  DateTime @default(now())
-  updated_at  DateTime @updatedAt
+  created_at  DateTime? @default(now())
+  updated_at  DateTime? @updatedAt
 
   @@map("designations")
 }
 
 model Identity {
-  id             String   @id @default(cuid())
-  pan_number     String   @unique
+  id             String    @id @default(cuid())
+  pan_number     String    @unique
   pan_image      String
-  aadhaar_number String   @unique
+  aadhaar_number String    @unique
   aadhaar_image  String
   users          User?
-  created_at     DateTime @default(now())
+  created_at     DateTime? @default(now())
 
   @@map("indentities")
 }
 
 model Address {
-  id              String   @id @default(uuid())
+  id              String    @id @default(uuid())
   house_number    String
   street_name     String
   landmark        String?
@@ -86,32 +86,32 @@ model Address {
   pincode         String
   emergency_phone String?
   users           User?
-  created_at      DateTime @default(now())
+  created_at      DateTime? @default(now())
 
   @@map("addresses")
 }
 
 model BankDetail {
-  id                  String   @id @default(uuid())
+  id                  String    @id @default(uuid())
   bank_name           String
   account_holder_name String
-  account_number      String   @unique
+  account_number      String    @unique
   ifsc_code           String
   branch              String
   users               User?
-  created_at          DateTime @default(now())
+  created_at          DateTime? @default(now())
 
   @@map("bank_details")
 }
 
 model Shift {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   shift_name  String
   shift_start String
   shift_end   String
   branch_id   String?
-  branch      Branch?  @relation(fields: [branch_id], references: [id])
-  created_at  DateTime @default(now())
+  branch      Branch?   @relation(fields: [branch_id], references: [id])
+  created_at  DateTime? @default(now())
 
   @@map("shifts")
 }
@@ -122,7 +122,7 @@ model Branch {
   Designation Designation[]
   User        User[]
   Shift       Shift[]
-  created_at  DateTime      @default(now())
+  created_at  DateTime?     @default(now())
 
   @@map("branches")
 }

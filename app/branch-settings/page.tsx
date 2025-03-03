@@ -1,9 +1,9 @@
 import React from 'react'
 
-const page = () => {
+const page = async () => {
 
     return (
-        <div>
+        <div className='w-full'>
             company name etc
         </div>
     )
