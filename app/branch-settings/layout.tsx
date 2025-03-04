@@ -19,6 +19,10 @@ const sidebarNavItems = [
         title: "Designations",
         href: "/branch-settings/designation",
     },
+    {
+        title: "Shifts",
+        href: "/branch-settings/shift",
+    },
 ]
 
 interface SettingsLayoutProps {

@@ -26,6 +26,9 @@ export async function AddDesignation(values: z.infer<typeof designationFormSchem
     if (user.user.role !== UserType.ADMIN && user.user.role !== UserType.MANAGER) {
         throw new Error("Not authorized");
     }
+    if (user.user.role == UserType.MANAGER && data.branch !== user.user.branchId) {
+        throw new Error("Not authorized");
+    }
 
     const response = await getPrismaClient(user.user.tenantId as tenantId).designation.create({
         data: {
