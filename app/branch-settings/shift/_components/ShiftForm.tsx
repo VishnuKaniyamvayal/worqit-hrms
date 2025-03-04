@@ -26,11 +26,9 @@ import { Branch, UserType } from "@prisma/client"
 import { AlertDialogCancel } from "@/components/ui/alert-dialog"
 import { useMutation } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { AddDesignation } from "@/actions/settings/Designations"
 import { AlertDialogAction } from "@radix-ui/react-alert-dialog"
 import { shiftFromSchema } from "@/schema/ShiftFromSchema"
 import { TimePickerWrapper } from "@/components/wrappers/TimePickerWrapper"
-import { AddShiftDialog } from "./AddShiftDialog"
 import { AddShifts } from "@/actions/settings/Shifts"
 
 type ProfileFormValues = z.infer<typeof shiftFromSchema>
