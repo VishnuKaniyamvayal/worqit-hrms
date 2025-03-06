@@ -16,6 +16,15 @@ enum UserType {
   EMPLOYEE
 }
 
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  HALF_DAY
+  LEAVE
+  HOLIDAY
+  ON_DUTY
+}
+
 enum EmployeeStatus {
   OFFBOARD
   ONBOARD
@@ -23,30 +32,33 @@ enum EmployeeStatus {
 }
 
 model User {
-  id              String      @id @default(cuid())
-  employee_id     String      @unique
-  user_type       UserType
-  employee_name   String
-  profile         String?
-  mobile_number   String
-  blood_group     String
-  email           String      @unique
-  password        String      @default("123456789")
-  dob             DateTime
-  date_of_joining DateTime
-  branch_id       String?
-  branch          Branch?     @relation(fields: [branch_id], references: [id])
-  designation     Designation @relation(fields: [designation_id], references: [id])
-  designation_id  String
-  identity        Identity?   @relation(fields: [identity_id], references: [id])
-  identity_id     String?     @unique
-  Address         Address?    @relation(fields: [address_id], references: [id])
-  address_id      String?     @unique
-  bank_details    BankDetail? @relation(fields: [bank_details_id], references: [id])
-  bank_details_id String?     @unique
-  is_active       Boolean     @default(false)
-  date_of_resign  DateTime?
-  created_at      DateTime?   @default(now())
+  id                     String                @id @default(cuid())
+  employee_id            String                @unique
+  user_type              UserType
+  employee_name          String
+  profile                String?
+  mobile_number          String
+  blood_group            String
+  email                  String                @unique
+  password               String                @default("123456789")
+  dob                    DateTime
+  date_of_joining        DateTime
+  branch_id              String?
+  branch                 Branch?               @relation(fields: [branch_id], references: [id])
+  designation            Designation           @relation(fields: [designation_id], references: [id])
+  designation_id         String
+  identity               Identity?             @relation(fields: [identity_id], references: [id])
+  identity_id            String?               @unique
+  Address                Address?              @relation(fields: [address_id], references: [id])
+  address_id             String?               @unique
+  bank_details           BankDetail?           @relation(fields: [bank_details_id], references: [id])
+  bank_details_id        String?               @unique
+  is_active              Boolean               @default(false)
+  date_of_resign         DateTime?
+  created_at             DateTime?             @default(now())
+  punches                Punch[]
+  attendance             Attendance[]
+  user_shift_assignments UserShiftAssignment[]
 
   @@map("users")
 }
@@ -105,13 +117,15 @@ model BankDetail {
 }
 
 model Shift {
-  id          String    @id @default(uuid())
-  shift_name  String
-  shift_start String
-  shift_end   String
-  branch_id   String?
-  branch      Branch?   @relation(fields: [branch_id], references: [id])
-  created_at  DateTime? @default(now())
+  id               String                @id @default(uuid())
+  shift_name       String
+  shift_start      String
+  shift_end        String
+  branch_id        String?
+  branch           Branch?               @relation(fields: [branch_id], references: [id])
+  created_at       DateTime?             @default(now())
+  user_assignments UserShiftAssignment[]
+  Attendance       Attendance[]
 
   @@map("shifts")
 }
@@ -122,7 +136,82 @@ model Branch {
   Designation Designation[]
   User        User[]
   Shift       Shift[]
+  Punch       Punch[]
   created_at  DateTime?     @default(now())
+  attendance  Attendance[]
 
   @@map("branches")
+}
+
+model Punch {
+  id         String   @id @default(uuid())
+  user_id    String
+  user       User     @relation(fields: [user_id], references: [id])
+  branch_id  String
+  branch     Branch   @relation(fields: [branch_id], references: [id])
+  punch_time DateTime @default(now())
+  punch_type String? // "IN" or "OUT"
+  device_id  String? // For tracking which device was used for punching
+  created_at DateTime @default(now())
+
+  @@index([user_id, punch_time]) // For faster queries when retrieving user punches
+  @@index([branch_id, punch_time]) // For branch-specific queries
+  @@index([punch_time]) // For data retention queries
+  @@map("punches")
+}
+
+model Attendance {
+  id             String           @id @default(uuid())
+  date           DateTime
+  user_id        String
+  user           User             @relation(fields: [user_id], references: [id])
+  branch_id      String
+  branch         Branch           @relation(fields: [branch_id], references: [id])
+  shift_id       String
+  shift          Shift            @relation(fields: [shift_id], references: [id])
+  status         AttendanceStatus @default(ABSENT)
+  first_punch_in DateTime?
+  last_punch_out DateTime?
+  work_hours     Float? // Total work hours for the day
+  overtime_hours Float?
+  comments       String?
+  is_approved    Boolean          @default(false)
+  approved_by    String?
+  approved_at    DateTime?
+  created_at     DateTime         @default(now())
+  updated_at     DateTime         @updatedAt
+
+  @@unique([date, user_id]) // One attendance record per user per day
+  @@index([user_id, date])
+  @@index([branch_id, date])
+  @@index([date]) // For data retention and reporting
+  @@map("attendance")
+}
+
+model UserShiftAssignment {
+  id             String    @id @default(uuid())
+  user_id        String
+  user           User      @relation(fields: [user_id], references: [id])
+  shift_id       String
+  shift          Shift     @relation(fields: [shift_id], references: [id])
+  effective_from DateTime
+  effective_to   DateTime? // Null means indefinitely
+  created_at     DateTime  @default(now())
+  updated_at     DateTime  @updatedAt
+
+  @@index([user_id, effective_from, effective_to])
+  @@map("user_shift_assignments")
+}
+
+model WorkCalendar {
+  id             String   @id @default(uuid())
+  date           DateTime // Just the date part
+  is_working_day Boolean  @default(true)
+  description    String? // For holidays or special days
+  branch_id      String? // Null means applies to all branches
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  @@unique([date, branch_id])
+  @@map("work_calendar")
 }

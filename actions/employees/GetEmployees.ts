@@ -26,7 +26,8 @@ export const getEmployeeById = async (id: string) => {
             Address: true,
             bank_details: true,
             designation: true,
-            identity: true
+            identity: true,
+            branch: true
         }
     })
 

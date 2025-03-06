@@ -8,7 +8,6 @@ import GeneralData from './GeneralData'
 const page = async ({ params }: { params: { id: string } }) => {
     const { id } = params
     const userData = await getEmployeeById(id)
-
     if (!userData) {
         return <div className='flex h-screen w-full justify-center items-center'>
             <h5 className='font-bold'>User Not Found</h5>

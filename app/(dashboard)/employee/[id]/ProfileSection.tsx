@@ -7,7 +7,7 @@ import DataColumn from './_components/DataColumn'
 import BankInfoStatus from './_components/BankInfoStatus'
 import AdressInfoStatus from './_components/AdressInfoStatus'
 import AddressCopyButton from './_components/AddressCopyButton'
-import { Address, BankDetail, Designation, Identity, User } from '@prisma/client'
+import { Address, BankDetail, Branch, Designation, Identity, User } from '@prisma/client'
 import { formatDate } from '@/utils/dateFormat'
 import { Button } from '@/components/ui/button'
 
@@ -17,6 +17,7 @@ interface props {
         Address?: Address | null
         bank_details?: BankDetail | null
         identity?: Identity | null
+        branch?: Branch | null
     })
 }
 const ProfileSection = ({ userData }: props) => {
@@ -33,7 +34,7 @@ const ProfileSection = ({ userData }: props) => {
                         }
                     </div>
                 </div>
-                <p className='text-muted-foreground text-sm'>{userData?.designation?.designation} | {"TODO Branch"}</p>
+                <p className='text-muted-foreground text-sm'>{userData?.designation?.designation} | {userData?.branch?.branch_name}</p>
                 <p className='text-muted-foreground text-sm'>{userData?.employee_id}</p>
             </div>
             <Separator />
