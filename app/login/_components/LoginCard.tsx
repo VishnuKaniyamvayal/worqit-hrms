@@ -25,8 +25,8 @@ const LoginCard = () => {
         e.preventDefault()
         const result = await signIn('credentials', {
             email: credentials.email,
-            password: '1',
-            tenantId: credentials.password,
+            password: credentials.password,
+            tenantId: "",
             redirect: false
         })
 

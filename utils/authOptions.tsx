@@ -1,4 +1,4 @@
-import NextAuth, { AuthOptions } from 'next-auth'
+import { AuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import { getPrismaClient } from '@/lib/prisma'
 import { tenantId } from '@/lib/tenants'
@@ -30,10 +30,8 @@ export const authOptions: AuthOptions = {
                     }
                 })
                 if (!user) return null
-
                 // const hashedPassword = String(bcrypt.hashSync(credentials.password, 10))
                 // const password = String(user.password)
-
                 const isValid = await bcrypt.compare(credentials.password, user.password)
                 if (!isValid) return null
                 const userData = {

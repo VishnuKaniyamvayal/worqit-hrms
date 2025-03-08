@@ -7,11 +7,17 @@ type Props = {
     field?: any
     placeholder?: string
     disabled?: boolean
+    onChange?: (value: any) => void
+    defaultValue?: string;
 }
 
-const SelectComponent = ({ items, field, placeholder, disabled = false }: Props) => {
+const SelectComponent = ({ items, field, placeholder, disabled = false, onChange, defaultValue }: Props) => {
+    const handleChange = (value: string) => {
+        field.onChange(value); // Update the form field
+        if (onChange) onChange(value); // Call the additional function
+    };
     return (
-        <Select onValueChange={field.onChange} defaultValue={field.value} disabled={disabled}>
+        <Select onValueChange={handleChange} defaultValue={defaultValue ?? field.value} disabled={disabled}>
             <FormControl>
                 <SelectTrigger>
                     <SelectValue placeholder={placeholder} />

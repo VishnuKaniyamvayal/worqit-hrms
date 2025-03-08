@@ -27,6 +27,11 @@ const routes = [
         label: "Add Employee",
         icon: UserRoundPlus
     },
+    {
+        href: "/attendance",
+        label: "Attendance",
+        icon: UserRoundPlus
+    },
 ]
 
 

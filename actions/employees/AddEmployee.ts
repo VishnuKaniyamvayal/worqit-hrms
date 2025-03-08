@@ -27,6 +27,10 @@ export async function AddBasicDetails(form: z.infer<typeof basicDetailsSchema>) 
     if (user.user.role !== UserType.ADMIN && user.user.role !== UserType.MANAGER) {
         throw new Error("Not authorized");
     }
+    // role validation
+    if (user.user.role == UserType.MANAGER) {
+        data.branch_id = user.user.branchId
+    }
 
     const hashedPassword = String(bcrypt.hashSync(data.password, 10))
 
@@ -40,6 +44,7 @@ export async function AddBasicDetails(form: z.infer<typeof basicDetailsSchema>) 
             blood_group: data.blood_group,
             email: data.email,
             dob: data.dob,
+            branch_id: data.branch_id,
             date_of_joining: data.date_of_joining,
             password: hashedPassword,
         }
@@ -76,9 +81,10 @@ export async function UpdateBasicDetails(form: z.infer<typeof basicDetailsSchema
         throw new Error("Not authorized");
     }
 
-    // role validation
-    if (user.user.role !== UserType.ADMIN && user.user.role !== UserType.MANAGER) {
-        throw new Error("Not authorized");
+    if (user.user.role == UserType.MANAGER) {
+        if (data.branch_id !== user.user.branchId) {
+            throw new Error("Not authorized");
+        }
     }
 
     const hashedPassword = String(bcrypt.hashSync(data.password, 10))

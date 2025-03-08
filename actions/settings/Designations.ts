@@ -44,7 +44,7 @@ export async function AddDesignation(values: z.infer<typeof designationFormSchem
     return response
 }
 
-export async function getAllDesignations() {
+export async function getAllDesignations(branch_id?: string) {
 
     const user = await getServerSession(authOptions)
 
@@ -52,10 +52,10 @@ export async function getAllDesignations() {
         throw new Error("User not authenticated")
     }
     let condition = {}
-    if (user.user.role == UserType.MANAGER) {
+    if (user.user.role == UserType.MANAGER || branch_id) {
         condition = {
             where: {
-                branch_id: user.user.branchId
+                branch_id: branch_id || user.user.branchId
             },
             include: {
                 branch: true

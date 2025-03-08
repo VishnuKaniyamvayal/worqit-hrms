@@ -45,7 +45,6 @@ export const employeeTable: ColumnDef<Employee>[] = [
                 navigator.clipboard.writeText(row.getValue("email"))
                 toast.success("Copied to clipboard")
             };
-
             return (
                 <div className="flex items-center gap-2">
                     <h5 className="text-sm">
@@ -70,7 +69,7 @@ export const employeeTable: ColumnDef<Employee>[] = [
         cell: () => null,
     },
     {
-        accessorKey: "branch",
+        accessorKey: "branch.branch_name",
         header: "Branch",
     },
     {

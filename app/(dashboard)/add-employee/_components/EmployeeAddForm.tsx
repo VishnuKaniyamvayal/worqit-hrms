@@ -8,9 +8,9 @@ import { Session } from 'next-auth'
 import BankDetails from './form_components/BankDetails'
 import IdentityDetails from './form_components/IdentityDetails'
 import AddressDetails from './form_components/AddressDetails'
-import { Branch } from '@prisma/client'
+import { Branch, Designation } from '@prisma/client'
 
-const EmployeeAddForm = ({ user, branches }: { user: Session | null, branches: Branch[] }) => {
+const EmployeeAddForm = ({ user, branches, designations }: { user: Session | null, branches: Branch[], designations: Designation[] }) => {
     const [activeTab, setActiveTab] = useState("basic")
     const [formState, setFormState] = useState<{ [key: string]: any }>({})
 
@@ -50,7 +50,7 @@ const EmployeeAddForm = ({ user, branches }: { user: Session | null, branches: B
         {
             tab_id: "basic",
             tabName: "Basic Details",
-            component: <BasicDetails formState={formState} updateFormState={updateFormState} branches={branches} />
+            component: <BasicDetails user={user} formState={formState} updateFormState={updateFormState} branches={branches} designations={designations} />
         },
         {
             tab_id: "bank",

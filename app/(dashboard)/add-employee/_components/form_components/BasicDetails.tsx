@@ -1,11 +1,11 @@
 "use client"
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { basicDetailsSchema } from '@/schema/AddEmployee'
-import { Branch, UserType } from '@prisma/client'
+import { Branch, Designation, UserType } from '@prisma/client'
 import { Button } from "@/components/ui/button"
 import {
     Form
@@ -19,9 +19,17 @@ import { useMutation } from '@tanstack/react-query'
 import { AddBasicDetails, UpdateBasicDetails } from '@/actions/employees/AddEmployee'
 import { toast } from 'sonner'
 import { Edit } from 'lucide-react'
+import { Session } from 'next-auth'
 
-const BasicDetails = ({ formState, updateFormState, isProfileView = false, branches = [] }: { formState: any, updateFormState: any, isProfileView?: boolean, branches?: Branch[] }) => {
+const BasicDetails = ({ formState, updateFormState, isProfileView = false, branches = [], designations = [], user }: { formState: any, updateFormState: any, isProfileView?: boolean, branches?: Branch[], designations?: any[], user: Session | null }) => {
     const [allDisabled, setAllDisabled] = useState(isProfileView)
+    const [filteredDesignations, setFilteredDesignations] = useState<Designation[]>([])
+
+    useEffect(() => {
+        const filter = designations.filter((d: Designation) => d.branch_id == user?.user?.branchId)
+        setFilteredDesignations(filter)
+    }, [])
+
     const formFields: formFieldDetails[] = [
         {
             name: "employee_id",
@@ -67,27 +75,26 @@ const BasicDetails = ({ formState, updateFormState, isProfileView = false, branc
             placeholder: "Select",
             render: <Input type="file" about='select' disabled={allDisabled} />
         },
-        {
-            name: "profile",
-            label: "Profile Image",
-            placeholder: "Select",
-            render: <Input type="file" about='select' disabled={allDisabled} />
-        },
-        {
-            name: "designation_id",
-            label: "Designation",
+    ]
+
+    if (!isProfileView && user?.user.role == UserType.ADMIN) {
+        formFields.push({
+            name: "branch_id",
+            label: "Branch",
             placeholder: "Select",
             render: <SelectComponent
-                disabled={allDisabled}
-                items={[
-                    {
-                        value: "1",
-                        name: "SDE 1"
-                    }
-                ]}
+                disabled={isProfileView}
+                onChange={(value) => {
+                    const filter = designations.filter((d: Designation) => d.branch_id == value)
+                    setFilteredDesignations(filter)
+                }}
+                items={branches.map((branch, i) => ({
+                    value: branch.id,
+                    name: branch.branch_name
+                }))}
             />
-        },
-    ]
+        },)
+    }
 
     if (!isProfileView) {
         formFields.push({
@@ -100,14 +107,14 @@ const BasicDetails = ({ formState, updateFormState, isProfileView = false, branc
                 label: "Re-enter Password",
             },
             {
-                name: "branch_id",
-                label: "Branch",
+                name: "designation_id",
+                label: "Designation",
                 placeholder: "Select",
                 render: <SelectComponent
-                    disabled={isProfileView}
-                    items={branches.map((branch, i) => ({
-                        value: branch.id,
-                        name: branch.branch_name
+                    disabled={allDisabled}
+                    items={filteredDesignations.map((designation, i) => ({
+                        value: designation.id,
+                        name: `${designation.designation} (${(designation as any)?.branch?.branch_name})`
                     }))}
                 />
             },

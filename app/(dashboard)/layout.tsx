@@ -9,10 +9,12 @@ import { LogOut } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { useSession } from "next-auth/react"
 import React from 'react'
+import { useRouter } from "next/navigation"
 
 const layout = ({ children }: { children: React.ReactNode }) => {
 
     const user = useSession()
+    const router = useRouter()
 
     return (
         <div className='flex h-screen'>
@@ -27,7 +29,7 @@ const layout = ({ children }: { children: React.ReactNode }) => {
                         {/* <UserButton /> */}
                         {
                             !!user &&
-                            <Button size={"icon"} variant={'outline'} onClick={() => { signOut() }}><LogOut /></Button>
+                            <Button size={"icon"} variant={'outline'} onClick={() => { signOut({ redirect: false }).then(() => { router.push("/login") }) }}><LogOut /></Button>
                         }
                     </div>
                 </header>

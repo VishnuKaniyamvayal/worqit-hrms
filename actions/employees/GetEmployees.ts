@@ -18,9 +18,23 @@ export const getEmployeeById = async (id: string) => {
         throw new Error("Not authorized");
     }
 
+    let branch_id_condition
+
+    if (user.user.role == UserType.MANAGER) {
+        branch_id_condition = {
+            branch_id: user.user.branchId
+        }
+    }
+    else {
+        branch_id_condition = {}
+    }
+
+
     const userData = await getPrismaClient(user.user.tenantId as tenantId).user.findUnique({
         where: {
-            id
+            id,
+            ...branch_id_condition,
+            is_active: true
         },
         include: {
             Address: true,
@@ -46,6 +60,16 @@ export const getAllEmployees = async () => {
     if (user.user.role !== UserType.ADMIN && user.user.role !== UserType.MANAGER) {
         throw new Error("Not authorized");
     }
+    let branch_id_condition
+
+    if (user.user.role == UserType.MANAGER) {
+        branch_id_condition = {
+            branch_id: user.user.branchId
+        }
+    }
+    else {
+        branch_id_condition = {}
+    }
 
     const data = await getPrismaClient(user.user.tenantId as tenantId).user.findMany({
         select: {
@@ -57,13 +81,19 @@ export const getAllEmployees = async () => {
             mobile_number: true,
             date_of_joining: true,
             user_type: true,
-            branch_id: true,
-            designation: true
+            branch: true,
+            designation: true,
+
         },
+        where: {
+            id: user.user.id,
+            ...branch_id_condition,
+            is_active: true,
+        }
     })
 
     if (!data || data.length === 0) {
-        return []; // Return empty array instead of throwing error
+        return [];
     }
 
     revalidatePath('/employees');
