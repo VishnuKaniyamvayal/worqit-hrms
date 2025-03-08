@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import ProfileSection from './ProfileSection'
 import { getEmployeeById } from '@/actions/employees/GetEmployees'
 import GeneralData from './GeneralData'
+import Shift from './Shift'
 
 const page = async ({ params }: { params: { id: string } }) => {
     const { id } = params
@@ -29,6 +30,7 @@ const page = async ({ params }: { params: { id: string } }) => {
                             <TabsTrigger value="basic_details">General</TabsTrigger>
                             <TabsTrigger value="attendance">Attendance</TabsTrigger>
                             <TabsTrigger value="salary">Salary</TabsTrigger>
+                            <TabsTrigger value="shift">Shift</TabsTrigger>
                             <TabsTrigger value="other">Other</TabsTrigger>
                         </TabsList>
                         <TabsContent value="basic_details">
@@ -36,6 +38,9 @@ const page = async ({ params }: { params: { id: string } }) => {
                         </TabsContent>
                         <TabsContent value="attendance">ATT</TabsContent>
                         <TabsContent value="salary">salary</TabsContent>
+                        <TabsContent value="shift">
+                            <Shift />
+                        </TabsContent>
                         <TabsContent value="other">Other</TabsContent>
                     </div>
                     {/* card view */}
