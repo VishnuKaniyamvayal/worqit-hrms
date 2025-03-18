@@ -100,7 +100,9 @@ const createAttendanceFromPunches = async (tenant: tenant, date: Date = new Date
                 }
             }
         }
-        else if (mode == "AFTER_END") { }
+        else if (mode == "AFTER_END") {
+
+        }
     }
 }
 const getPunches = async (date: Date, includeNextDay = false, prisma: PrismaClient) => {
@@ -142,6 +144,5 @@ const getPunches = async (date: Date, includeNextDay = false, prisma: PrismaClie
             firstAndLastPunches.set(punch.user_id, { firstPunch: firstandLastPunchPrev?.firstPunch, lastPunch: punch })
         }
     }
-
     return firstAndLastPunches
 }

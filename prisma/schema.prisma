@@ -131,14 +131,15 @@ model Shift {
 }
 
 model Branch {
-  id          String        @id @default(uuid())
-  branch_name String
-  Designation Designation[]
-  User        User[]
-  Shift       Shift[]
-  Punch       Punch[]
-  created_at  DateTime?     @default(now())
-  attendance  Attendance[]
+  id           String         @id @default(uuid())
+  branch_name  String
+  Designation  Designation[]
+  User         User[]
+  Shift        Shift[]
+  Punch        Punch[]
+  created_at   DateTime?      @default(now())
+  attendance   Attendance[]
+  WorkCalendar WorkCalendar[]
 
   @@map("branches")
 }
@@ -208,7 +209,8 @@ model WorkCalendar {
   date           DateTime // Just the date part
   is_working_day Boolean  @default(true)
   description    String? // For holidays or special days
-  branch_id      String? // Null means applies to all branches
+  branch_id      String // Null means applies to all branches
+  branch         Branch   @relation(fields: [branch_id], references: [id])
   created_at     DateTime @default(now())
   updated_at     DateTime @updatedAt
 

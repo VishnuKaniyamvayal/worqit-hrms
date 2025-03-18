@@ -33,6 +33,7 @@ export const authOptions: AuthOptions = {
                 // const hashedPassword = String(bcrypt.hashSync(credentials.password, 10))
                 // const password = String(user.password)
                 const isValid = await bcrypt.compare(credentials.password, user.password)
+                // console.log(hashedPassword)
                 if (!isValid) return null
                 const userData = {
                     id: user.id,
