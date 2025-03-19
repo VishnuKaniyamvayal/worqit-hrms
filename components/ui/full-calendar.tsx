@@ -325,7 +325,7 @@ const CalendarWeekView = () => {
     );
 };
 
-const CalendarMonthView = ({ handleClick }: { handleClick: (date: Date) => void }) => {
+const CalendarMonthView = ({ handleClick }: { handleClick: (date: Date, currentEvents: CalendarEvent[]) => void }) => {
     const { date, view, events, locale } = useCalendar();
 
     const monthDates = useMemo(() => getDaysInMonth(date), [date]);
@@ -360,7 +360,7 @@ const CalendarMonthView = ({ handleClick }: { handleClick: (date: Date) => void 
                                     'ring-1 p-2 text-sm text-muted-foreground ring-border overflow-auto cursor-pointer hover:bg-muted transition-colors duration-200',
                                     !isSameMonth(date, _date) && 'text-muted-foreground/50', (currentEvents.length > 0) && 'bg-red-900'
                                 )}
-                                onClick={() => handleClick(_date)}
+                                onClick={() => handleClick(_date, currentEvents)}
                                 key={_date.toString()}
                             >
                                 <span

@@ -1,18 +1,16 @@
 "use client"
 
 import { AddEventDialog } from '@/app/(dashboard)/holidays/AddEventDialog';
+import { ViewEventDialog } from '@/app/(dashboard)/holidays/ViewEventDialog';
 import {
     Calendar,
     CalendarCurrentDate,
-    CalendarDayView,
     CalendarEvent,
     CalendarMonthView,
     CalendarNextTrigger,
     CalendarPrevTrigger,
     CalendarTodayTrigger,
     CalendarViewTrigger,
-    CalendarWeekView,
-    CalendarYearView,
 } from '@/components/ui/full-calendar';
 import { Branch, UserType } from '@prisma/client';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -20,43 +18,34 @@ import { useState } from 'react';
 
 export default function HCalendar({ branches, user, events }: { branches: Branch[], user: { role: UserType, branch_id: string }, events: CalendarEvent[] }) {
     const [alertOpen, setAlertOpen] = useState(false)
+    const [viewEventDialogState, setViewEventDialogState] = useState(false)
     const [selectedDate, setSelectedDate] = useState(new Date())
-    const handleDateClick = (date: Date) => {
-        setSelectedDate(date)
-        setAlertOpen(true)
+    const [selectedEvents, setSelectedEvents] = useState<CalendarEvent[]>([])
+    const handleDateClick = (date: Date, calendarEvents: CalendarEvent[]) => {
+        if (calendarEvents.length > 0) {
+            setSelectedEvents(calendarEvents)
+            setViewEventDialogState(true)
+        }
+        else {
+            setSelectedDate(date)
+            setAlertOpen(true)
+        }
     }
 
     return (
         <>
             <AddEventDialog branches={branches} user={user} isOpen={alertOpen} onOpenChange={setAlertOpen} selectedDate={selectedDate} />
+            <ViewEventDialog events={selectedEvents} user={user} isOpen={viewEventDialogState} onOpenChange={setViewEventDialogState} selectedDate={selectedDate} />
             <Calendar
                 events={events}
             >
                 <div className="h-dvh p-14 flex flex-col">
                     <div className="flex px-6 items-center gap-2 mb-6">
                         <CalendarViewTrigger
-                            className="aria-[current=true]:bg-accent"
-                            view="day"
-                        >
-                            Day
-                        </CalendarViewTrigger>
-                        <CalendarViewTrigger
-                            view="week"
-                            className="aria-[current=true]:bg-accent"
-                        >
-                            Week
-                        </CalendarViewTrigger>
-                        <CalendarViewTrigger
                             view="month"
                             className="aria-[current=true]:bg-accent"
                         >
                             Month
-                        </CalendarViewTrigger>
-                        <CalendarViewTrigger
-                            view="year"
-                            className="aria-[current=true]:bg-accent"
-                        >
-                            Year
                         </CalendarViewTrigger>
 
                         <span className="flex-1" />
@@ -76,10 +65,7 @@ export default function HCalendar({ branches, user, events }: { branches: Branch
                         </CalendarNextTrigger>
                     </div>
                     <div className="flex-1 px-6 overflow-hidden">
-                        <CalendarDayView />
-                        <CalendarWeekView />
                         <CalendarMonthView handleClick={handleDateClick} />
-                        <CalendarYearView />
                     </div>
                 </div>
             </Calendar>
