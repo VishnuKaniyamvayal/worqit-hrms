@@ -11,7 +11,7 @@ const Shift = () => {
 
             {/* TODO */}
             {/* add option to select then shift in the employee add form*/}
-
+            {/* complete the attendance data */}
         </>
     )
 }
