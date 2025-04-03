@@ -167,9 +167,9 @@ model Attendance {
   user_id        String
   user           User             @relation(fields: [user_id], references: [id])
   branch_id      String
-  branch         Branch           @relation(fields: [branch_id], references: [id])
+  branch         Branch           @relation(fields: [branch_id], references: [id]) // current branch where the user is in
   shift_id       String
-  shift          Shift            @relation(fields: [shift_id], references: [id])
+  shift          Shift            @relation(fields: [shift_id], references: [id]) //current shift user having
   status         AttendanceStatus @default(ABSENT)
   first_punch_in DateTime?
   last_punch_out DateTime?

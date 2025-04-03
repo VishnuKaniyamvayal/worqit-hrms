@@ -14,9 +14,7 @@ export function ViewEventDialog(
     {
         isOpen,
         onOpenChange,
-        selectedDate,
         events,
-        user
     }:
         {
             isOpen: boolean,
