@@ -19,3 +19,4 @@ export async function getAllBranches() {
 
     return getPrismaClient(user.user.tenantId as tenantId).branch.findMany()
 }
+

@@ -11,9 +11,11 @@ import { Form } from "@/components/ui/form"
 import { toast } from "sonner"
 import { useMutation } from "@tanstack/react-query"
 import { AddAddress, updateAddress } from "@/actions/employees/AddAddress"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Edit } from "lucide-react"
+import { ShiftChangeForm } from "@/app/(dashboard)/employee/[id]/_components/ShiftChangeForm"
+import { Shift } from "@prisma/client"
 
 export const formFields: formFieldDetails[] = [
     {
@@ -53,10 +55,19 @@ export const formFields: formFieldDetails[] = [
 ]
 
 
-const AddressDetails = ({ formState, updateFormState, isProfileView = false }: { formState: any, updateFormState: any, isProfileView?: boolean }) => {
+const AddressDetails = ({ formState, updateFormState, shifts = [], isProfileView = false }: { formState: any, updateFormState: any, shifts: Shift[], isProfileView?: boolean }) => {
 
     const [allDisabled, setAllDisabled] = useState(isProfileView)
+    const [allShifts, setAllShifts] = useState<Shift[]>([])
+    const [shiftUpdated, setShiftUpdated] = useState<boolean>(false)
     const router = useRouter();
+
+    useEffect(() => {
+        let filteredShifts = shifts.filter((shift) => {
+            return shift.branch_id === formState["basic"].branch_id
+        })
+        setAllShifts(filteredShifts)
+    }, [])
 
     const form = useForm<z.infer<typeof addressSchema>>({
         resolver: zodResolver(addressSchema),
@@ -73,23 +84,28 @@ const AddressDetails = ({ formState, updateFormState, isProfileView = false }: {
     })
 
     const onSubmit = (values: z.infer<typeof addressSchema>) => {
-        toast.loading("Saving...", { id: "add-details" });
         if (formState?.["address"]?.id) {
+            toast.loading("Saving...", { id: "add-details-u" });
             updateMutation.mutate({
                 form: values,
                 id: formState["address"].id
             })
         }
         else {
-            saveMutation.mutate({
-                form: values,
-                user_id: formState["basic"].id
-            })
+            if (shiftUpdated) {
+                toast.loading("Saving...", { id: "add-details" });
+                saveMutation.mutate({
+                    form: values,
+                    user_id: formState["basic"].id
+                })
+                if (!isProfileView) {
+                    router.push("/employees")
+                }
+            }
+            else {
+                toast.error("Please update shift details")
+            }
         }
-        if (!isProfileView) {
-            router.push("/employees")
-        }
-
     }
 
     const updateMutation = useMutation({
@@ -102,7 +118,7 @@ const AddressDetails = ({ formState, updateFormState, isProfileView = false }: {
             toast.success("Progress Saved", { id: "add-details-u" })
             updateFormState("address", response)
         },
-        onError: (response) => {
+        onError: () => {
             toast.error("Something went wrong ", { id: "add-details-u" })
         }
     })
@@ -123,7 +139,13 @@ const AddressDetails = ({ formState, updateFormState, isProfileView = false }: {
     })
 
     return (
-        <div className='border rounded-lg flex flex-1 py-4 px-5'>
+        <div className='border rounded-lg flex flex-1 py-4 px-5 flex-col'>
+            <h2 className="font-bold text-2xl">Shift</h2>
+            {
+                !isProfileView &&
+                <ShiftChangeForm shifts={allShifts} userId={formState["basic"].id} createMode={true} shiftAssingedCallback={() => { setShiftUpdated(true) }} />
+            }
+            <h2 className="font-bold text-2xl mt-4">Address</h2>
             <Form {...form}>
                 <form className="space-y-8" onSubmit={form.handleSubmit(onSubmit)}>
                     <div className='grid grid-cols-2 lg:grid-cols-4 max-w-[800px] gap-4'>

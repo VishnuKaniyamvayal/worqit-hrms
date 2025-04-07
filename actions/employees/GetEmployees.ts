@@ -29,8 +29,22 @@ export const getEmployeeById = async (id: string) => {
         branch_id_condition = {}
     }
 
+    const client = getPrismaClient(user.user.tenantId as tenantId)
 
-    const userData = await getPrismaClient(user.user.tenantId as tenantId).user.findUnique({
+    const currentShiftAssignment = await client.userShiftAssignment.findFirst({
+        where: {
+            user_id: id,
+            effective_to: null
+        },
+        orderBy: {
+            created_at: "desc"
+        },
+        include: {
+            shift: true
+        }
+    })
+
+    let userData = await client.user.findUnique({
         where: {
             id,
             ...branch_id_condition,
@@ -45,7 +59,7 @@ export const getEmployeeById = async (id: string) => {
         }
     })
 
-    return userData
+    return { userData, shiftName: currentShiftAssignment?.shift.shift_name }
 
 }
 

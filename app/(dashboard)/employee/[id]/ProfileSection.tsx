@@ -18,9 +18,10 @@ interface props {
         bank_details?: BankDetail | null
         identity?: Identity | null
         branch?: Branch | null
-    })
+    }),
+    shiftName: string | undefined
 }
-const ProfileSection = ({ userData }: props) => {
+const ProfileSection = ({ userData, shiftName }: props) => {
     return (
         <div className='flex flex-col pt-5 gap-2 px-3'>
             {/* profile */}
@@ -35,7 +36,7 @@ const ProfileSection = ({ userData }: props) => {
                     </div>
                 </div>
                 <p className='text-muted-foreground text-sm'>{userData?.designation?.designation} | {userData?.branch?.branch_name}</p>
-                <p className='text-muted-foreground text-sm'>{userData?.employee_id}</p>
+                <p className='text-muted-foreground text-sm'>{shiftName} | {userData?.employee_id}</p>
             </div>
             <Separator />
             <div className='flex gap-4 items-center justify-between'>

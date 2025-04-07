@@ -119,10 +119,7 @@ const BasicDetails = ({ formState, updateFormState, isProfileView = false, branc
                 />
             },
         )
-
     }
-
-
 
     const form = useForm<z.infer<typeof basicDetailsSchema>>({
         resolver: zodResolver(basicDetailsSchema),

@@ -12,7 +12,7 @@ export function DangerWarning() {
             <AlertCircle className="h-4 w-4" />
             <AlertTitle>Warning</AlertTitle>
             <AlertDescription>
-                Changing shift may affect in employees attendance process. Be careful and re-check before clicking save
+                Changing shift may affect in employees attendance process. Be careful and re-check before saving
             </AlertDescription>
         </Alert>
     )

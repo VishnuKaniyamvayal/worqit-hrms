@@ -77,3 +77,34 @@ export async function getAllShifts() {
     }
     return await getPrismaClient(user?.user.tenantId as tenantId).shift.findMany(condition);
 }
+
+export async function getShiftsByBranchId(userId: string) {
+
+    const user = await getServerSession(authOptions)
+
+    if (!user) {
+        throw new Error("User not authenticated")
+    }
+
+    if (user.user.role !== UserType.ADMIN && user.user.role !== UserType.MANAGER) {
+        throw new Error("Not authorized");
+    }
+
+    const branchId = (await getPrismaClient(user.user.tenantId as tenantId).user.findUnique({
+        where: {
+            id: userId
+        },
+        select: {
+            branch_id: true
+        }
+    }))?.branch_id
+
+    return await getPrismaClient(user?.user.tenantId as tenantId).shift.findMany({
+        where: {
+            branch_id: branchId
+        },
+        include: {
+            branch: true
+        }
+    });
+}
