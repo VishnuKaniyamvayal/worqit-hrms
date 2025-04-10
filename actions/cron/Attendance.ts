@@ -1,5 +1,5 @@
 import { tenant } from "@/lib/tenants";
-import { Attendance, AttendanceStatus, PrismaClient, Punch, Shift } from "@prisma/client";
+import { Attendance, AttendanceStatus, PrismaClient, Shift } from "@prisma/client";
 
 interface punchType {
     firstPunch: { user_id: string, created_at: Date }
@@ -16,6 +16,7 @@ const createAttendanceFromPunches = async (tenant: tenant, date: Date = new Date
         }
     })
     let shifts = []
+
     // get all the shifts for the tenant
     if (shiftId) {
         shifts = await prisma.shift.findMany({

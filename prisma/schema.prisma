@@ -20,9 +20,27 @@ enum AttendanceStatus {
   PRESENT
   ABSENT
   HALF_DAY
-  LEAVE
+  WEEK_OFF
+  CASUAL_LEAVE
+  CASUAL_LEAVE_HALF
+  OFF_DAY_PRESENT
+  OFF_DAY_HALF
+  HOLIDAY_PRESENT
+  HOLIDAY_HALF
   HOLIDAY
+  RESTRICTED_HOLIDAY //MANUAL ONLY
   ON_DUTY
+  PENDING // used when there is only one punch
+}
+
+enum Weeks {
+  SUNDAY
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
 }
 
 enum EmployeeStatus {
@@ -43,6 +61,7 @@ model User {
   password               String                @default("123456789")
   dob                    DateTime
   date_of_joining        DateTime
+  week_off               Weeks                 @default(SUNDAY)
   branch_id              String?
   branch                 Branch?               @relation(fields: [branch_id], references: [id])
   designation            Designation           @relation(fields: [designation_id], references: [id])
@@ -151,6 +170,7 @@ model Punch {
   branch_id  String
   branch     Branch   @relation(fields: [branch_id], references: [id])
   punch_time DateTime @default(now())
+  comments   String?
   punch_type String? // "IN" or "OUT"
   device_id  String? // For tracking which device was used for punching
   created_at DateTime @default(now())

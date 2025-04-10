@@ -140,10 +140,12 @@ const AddressDetails = ({ formState, updateFormState, shifts = [], isProfileView
 
     return (
         <div className='border rounded-lg flex flex-1 py-4 px-5 flex-col'>
-            <h2 className="font-bold text-2xl">Shift</h2>
             {
                 !isProfileView &&
-                <ShiftChangeForm shifts={allShifts} userId={formState["basic"].id} createMode={true} shiftAssingedCallback={() => { setShiftUpdated(true) }} />
+                <>
+                    <h2 className="font-bold text-2xl">Shift</h2>
+                    <ShiftChangeForm shifts={allShifts} userId={formState["basic"].id} createMode={true} shiftAssingedCallback={() => { setShiftUpdated(true) }} />
+                </>
             }
             <h2 className="font-bold text-2xl mt-4">Address</h2>
             <Form {...form}>
