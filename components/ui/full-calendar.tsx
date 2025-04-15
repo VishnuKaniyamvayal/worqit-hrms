@@ -325,7 +325,7 @@ const CalendarWeekView = () => {
     );
 };
 
-const CalendarMonthView = ({ handleClick }: { handleClick: (date: Date, currentEvents: CalendarEvent[]) => void }) => {
+const CalendarMonthView = ({ handleClick, toolTipText }: { handleClick: (date: Date, currentEvents: CalendarEvent[]) => void, toolTipText: string }) => {
     const { date, view, events, locale } = useCalendar();
 
     const monthDates = useMemo(() => getDaysInMonth(date), [date]);
@@ -348,13 +348,13 @@ const CalendarMonthView = ({ handleClick }: { handleClick: (date: Date, currentE
                     </div>
                 ))}
             </div>
-            <div className="grid overflow-hidden -mt-px flex-1 auto-rows-fr p-px grid-cols-7 gap-px">
+            <div className="grid overflow-hidden -mt-px flex-1 auto-rows-fr p-px grid-cols-7">
                 {monthDates.map((_date) => {
                     const currentEvents = events.filter((event) =>
                         isSameDay(event.start, _date)
                     );
                     return (
-                        <TooltipWrapper text={currentEvents.length > 0 ? "Click to view holiday" : 'Click to mark as holiday'}>
+                        <TooltipWrapper text={currentEvents.length > 0 ? (toolTipText || "Click to view holiday") : (toolTipText || 'Click to mark as holiday')}>
                             <div
                                 className={cn(
                                     'ring-1 p-2 text-sm text-muted-foreground ring-border overflow-auto cursor-pointer hover:bg-muted transition-colors duration-200',

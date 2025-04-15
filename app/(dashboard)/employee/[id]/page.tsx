@@ -5,6 +5,7 @@ import ProfileSection from './ProfileSection'
 import { getEmployeeById } from '@/actions/employees/GetEmployees'
 import GeneralData from './GeneralData'
 import Shift from './Shift'
+import UserAttendanceCalendar from '../../_components/UserAttendanceCalendar/UserAttendanceCalendar'
 
 const page = async ({ params }: { params: { id: string } }) => {
     const { id } = params
@@ -36,7 +37,9 @@ const page = async ({ params }: { params: { id: string } }) => {
                         <TabsContent value="basic_details">
                             <GeneralData userData={userData} />
                         </TabsContent>
-                        <TabsContent value="attendance">ATT</TabsContent>
+                        <TabsContent value="attendance">
+                            <UserAttendanceCalendar userId={id} />
+                        </TabsContent>
                         <TabsContent value="salary">salary</TabsContent>
                         <TabsContent value="shift">
                             <Shift id={id} />

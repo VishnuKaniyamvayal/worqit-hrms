@@ -21,7 +21,7 @@ export async function middleware(request: NextRequest) {
     if (!tenant || !validTenants.includes(tenant)) {
         return new NextResponse('Not Found', { status: 404 })
     }
-
+    // TODO: Change it to the .env
     // Block direct access to localhost
     if (hostName === 'localhost:3000') {
         return new NextResponse('Not Found', { status: 404 })
