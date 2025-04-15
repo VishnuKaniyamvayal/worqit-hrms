@@ -1,6 +1,6 @@
 "use client"
 
-import { Calendar, HomeIcon, MenuIcon, UserRoundPlus, UsersRound } from "lucide-react"
+import { Calendar, CircleUserRound, ContactRound, HomeIcon, MenuIcon, UserRoundPlus, UsersRound } from "lucide-react"
 import { Separator } from "@/components/ui/separator"
 import Link from "next/link"
 import { buttonVariants } from "./ui/button"
@@ -9,6 +9,8 @@ import { Sheet, SheetTrigger, SheetContent } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
 import Logo from "./Logo"
+import { roleProtectedRoutes } from "@/lib/roles"
+import { UserType } from "@prisma/client"
 
 
 const routes = [
@@ -28,19 +30,25 @@ const routes = [
         icon: UserRoundPlus
     },
     {
-        href: "/attendance",
-        label: "Attendance",
-        icon: UserRoundPlus
-    },
-    {
         href: "/holidays",
         label: "Holiday Calendar",
         icon: Calendar
     },
+    {
+        href: "/my-profile",
+        label: "My Profile",
+        icon: CircleUserRound
+    },
+    {
+        href: "/my-attendance",
+        label: "My Attendance",
+        icon: ContactRound
+    },
 ]
 
 
-const DesktopSidebar = () => {
+const DesktopSidebar = ({ userType }: { userType: UserType }) => {
+
     const pathName = usePathname()
 
     const isActiveRoute = (route: string) => {
@@ -59,6 +67,9 @@ const DesktopSidebar = () => {
             <div className="flex flex-col p-3 gap-1">
                 {
                     routes.map((route) => (
+
+                        roleProtectedRoutes[route.href].includes(userType) &&
+
                         <Link className={buttonVariants({
                             variant: isActiveRoute(route.href) ?
                                 "sidebarActiveItem" :

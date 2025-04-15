@@ -32,7 +32,7 @@ export async function getAttendanceByUserId(userId: string, month: number, year:
             },
             orderBy: [
                 {
-                    created: "asc"
+                    created_at: "asc"
                 }
             ],
             take: 65

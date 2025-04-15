@@ -369,11 +369,12 @@ const CalendarMonthView = ({ handleClick, toolTipText }: { handleClick: (date: D
                     const currentEvents = events.filter((event) =>
                         event.start.toLocaleDateString() === _date.toLocaleDateString()
                     );
+
                     return (
                         <TooltipWrapper text={currentEvents.length > 0 ? (toolTipText || "Click to view holiday") : (toolTipText || 'Click to mark as holiday')}>
                             <div
                                 className={cn(
-                                    `ring-1 p-2 text-sm text-muted-foreground ring-border bg-opacity-90 overflow-auto cursor-pointer hover:bg-muted hover:text-muted-foreground transition-colors duration-200`,
+                                    `ring-1 p-2 text-sm ring-border bg-opacity-90 overflow-auto cursor-pointer hover:bg-muted hover:text-muted-foreground transition-colors duration-200`,
                                     !isSameMonth(date, _date) && 'text-muted-foreground/50',
                                     getAttendanceStatusTailwindColor(currentEvents[0]?.status as AttendanceStatus)
                                 )}
@@ -382,8 +383,8 @@ const CalendarMonthView = ({ handleClick, toolTipText }: { handleClick: (date: D
                             >
                                 <span
                                     className={cn(
-                                        'size-6 grid place-items-center rounded-full mb-1 sticky top-0',
-                                        isToday(_date) && 'bg-primary text-primary-foreground'
+                                        'size-6 grid place-items-center text-gray-900 dark:text-white rounded-full mb-1 sticky top-0',
+                                        isToday(_date) && 'bg-primary !text-primary-foreground'
                                     )}
                                 >
                                     {format(_date, 'd')}

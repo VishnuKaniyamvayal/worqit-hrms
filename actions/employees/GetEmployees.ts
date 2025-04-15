@@ -18,6 +18,7 @@ export const getEmployeeById = async (id: string) => {
         throw new Error("Not authorized");
     }
 
+
     let branch_id_condition
 
     if (user.user.role == UserType.MANAGER) {
@@ -48,6 +49,44 @@ export const getEmployeeById = async (id: string) => {
         where: {
             id,
             ...branch_id_condition,
+            is_active: true
+        },
+        include: {
+            Address: true,
+            bank_details: true,
+            designation: true,
+            identity: true,
+            branch: true
+        }
+    })
+
+    return { userData, shiftName: currentShiftAssignment?.shift.shift_name }
+
+}
+
+export const getMyProfile = async () => {
+    const user = await getServerSession(authOptions);
+    if (!user) {
+        throw new Error("User not authenticated")
+    }
+    const id = user.user.id
+    const client = getPrismaClient(user.user.tenantId as tenantId)
+    const currentShiftAssignment = await client.userShiftAssignment.findFirst({
+        where: {
+            user_id: id,
+            effective_to: null
+        },
+        orderBy: {
+            created_at: "desc"
+        },
+        include: {
+            shift: true
+        }
+    })
+    let userData = await client.user.findUnique({
+        where: {
+            id: id,
+            branch_id: user.user.branchId,
             is_active: true
         },
         include: {
@@ -100,7 +139,6 @@ export const getAllEmployees = async () => {
 
         },
         where: {
-            id: user.user.id,
             ...branch_id_condition,
             is_active: true,
         }

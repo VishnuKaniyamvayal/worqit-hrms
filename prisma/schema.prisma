@@ -33,6 +33,13 @@ enum AttendanceStatus {
   PENDING // used when there is only one punch
 }
 
+enum LeaveRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED //cancelled by the user
+}
+
 enum Weeks {
   SUNDAY
   MONDAY
@@ -78,6 +85,8 @@ model User {
   punches                Punch[]
   attendance             Attendance[]
   user_shift_assignments UserShiftAssignment[]
+  UserLeaveRequests      LeaveRequest[]        @relation(name: "UserLeaveRequests")
+  ApproverLeaveRequests  LeaveRequest[]        @relation(name: "ApproverLeaveRequests")
 
   @@map("users")
 }
@@ -150,15 +159,17 @@ model Shift {
 }
 
 model Branch {
-  id           String         @id @default(uuid())
-  branch_name  String
-  Designation  Designation[]
-  User         User[]
-  Shift        Shift[]
-  Punch        Punch[]
-  created_at   DateTime?      @default(now())
-  attendance   Attendance[]
-  WorkCalendar WorkCalendar[]
+  id             String          @id @default(uuid())
+  branch_name    String
+  Designation    Designation[]
+  User           User[]
+  Shift          Shift[]
+  Punch          Punch[]
+  created_at     DateTime?       @default(now())
+  attendance     Attendance[]
+  WorkCalendar   WorkCalendar[]
+  LeaveRequest   LeaveRequest[]
+  BranchSettings BranchSettings?
 
   @@map("branches")
 }
@@ -209,6 +220,28 @@ model Attendance {
   @@map("attendance")
 }
 
+model LeaveRequest {
+  id        String   @id @default(uuid())
+  from_date DateTime
+  to_date   DateTime
+  user_id   String
+  reason    String
+  user      User     @relation(name: "UserLeaveRequests", fields: [user_id], references: [id])
+  branch_id String
+  branch    Branch   @relation(fields: [branch_id], references: [id])
+
+  isEmergency         Boolean
+  status              LeaveRequestStatus @default(PENDING)
+  current_approver_id String? // if null it is not approved
+  current_approver    User?              @relation(name: "ApproverLeaveRequests", fields: [current_approver_id], references: [id])
+
+  approved_by Json
+  is_approved Boolean
+  comments    String?
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+}
+
 model UserShiftAssignment {
   id             String    @id @default(uuid())
   user_id        String
@@ -236,4 +269,23 @@ model WorkCalendar {
 
   @@unique([date, branch_id])
   @@map("work_calendar")
+}
+
+model BranchSettings {
+  id                    String @id @default(uuid())
+  branch_id             String
+  branch                Branch @relation(fields: [branch_id], references: [id])
+  casual_leave_per_unit Int    @default(6) // if casual leave resets every unit months eg: if unit = 3 casual leave resets to standard every 3 months
+  casual_leave_months   Int    @default(3) // reset every 3 month
+  work_hours_per_day    Float  @default(8.0)
+  punch_grace_minutes   Int    @default(30)
+
+  leave_request_order           Json
+  leave_request_order_emergency Json
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@unique([branch_id]) // One settings per branch
+  @@map("branch_settings")
 }

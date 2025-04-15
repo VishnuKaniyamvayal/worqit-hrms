@@ -51,6 +51,7 @@ export const authOptions: AuthOptions = {
     callbacks: {
         async jwt({ token, user }) {
             if (user) {
+                token.id = user.id
                 token.role = user.role
                 token.employeeId = user.employeeId
                 token.tenantId = user.tenantId
@@ -60,6 +61,7 @@ export const authOptions: AuthOptions = {
         },
         // Add session callback to include custom fields
         async session({ session, token }) {
+            session.user.id = token.id as string
             session.user.role = token.role;
             session.user.employeeId = token.employeeId;
             session.user.tenantId = token.tenantId;

@@ -27,8 +27,6 @@ const UserAttendanceCalendar = async ({ userId }: Props) => {
             status: data.status
         })
     })
-
-    console.log(events)
     return (
         <div>
             {/* CALENDAR */}

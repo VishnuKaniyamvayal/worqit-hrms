@@ -10,6 +10,7 @@ import { signOut } from 'next-auth/react'
 import { useSession } from "next-auth/react"
 import React from 'react'
 import { useRouter } from "next/navigation"
+import { UserType } from '@prisma/client'
 
 const layout = ({ children }: { children: React.ReactNode }) => {
 
@@ -18,7 +19,7 @@ const layout = ({ children }: { children: React.ReactNode }) => {
 
     return (
         <div className='flex h-screen'>
-            <DesktopSidebar />
+            <DesktopSidebar userType={user.data?.user.role as UserType} />
             <div className='flex flex-col flex-1 min-h-screen'>
                 <header className='flex items-center justify-between px-3 py-4 h-[50px]'>
                     <MobileSideBar />
