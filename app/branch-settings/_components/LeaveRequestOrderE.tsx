@@ -22,7 +22,7 @@ function LeaveRequestOrderE({ adminUsers, name, control, value, onChange }: Prop
         <div className=" max-w-xl">
             <MultiSelect
                 options={adminUsers}
-                onValueChange={(e) => { onChange }}
+                onValueChange={(e) => { onChange(e) }}
                 defaultValue={value}
                 value={selectedApprovers}
                 placeholder="Select Approvers in Order"

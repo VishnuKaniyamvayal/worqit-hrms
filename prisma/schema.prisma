@@ -235,7 +235,7 @@ model LeaveRequest {
   current_approver_id String? // if null it is not approved
   current_approver    User?              @relation(name: "ApproverLeaveRequests", fields: [current_approver_id], references: [id])
 
-  approved_by Json
+  approved_by Json?
   is_approved Boolean
   comments    String?
   created_at  DateTime @default(now())

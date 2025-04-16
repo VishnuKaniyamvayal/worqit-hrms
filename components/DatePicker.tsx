@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/popover"
 import { FormControl } from "./ui/form"
 
-export function DatePicker({ field, placeholder, disabled = false }: { field?: any, placeholder?: string, disabled?: boolean }) {
+export function DatePicker({ field, placeholder, disabled = false, futureDates = false }: { field?: any, placeholder?: string, disabled?: boolean, futureDates?: boolean }) {
     return (
         <div className="flex">
             <Popover>
@@ -43,7 +43,7 @@ export function DatePicker({ field, placeholder, disabled = false }: { field?: a
                         selected={field.value}
                         onSelect={field.onChange}
                         disabled={(date) =>
-                            date > new Date() || date < new Date("1900-01-01")
+                            (!futureDates && date > new Date()) || date < new Date("1900-01-01")
                         }
                         initialFocus
                     />

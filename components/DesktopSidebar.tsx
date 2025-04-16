@@ -1,6 +1,6 @@
 "use client"
 
-import { Calendar, CircleUserRound, ContactRound, HomeIcon, MenuIcon, UserRoundPlus, UsersRound } from "lucide-react"
+import { Calendar, CalendarDays, CircleUserRound, ContactRound, HomeIcon, MenuIcon, UserRoundPlus, UsersRound } from "lucide-react"
 import { Separator } from "@/components/ui/separator"
 import Link from "next/link"
 import { buttonVariants } from "./ui/button"
@@ -43,6 +43,11 @@ const routes = [
         href: "/my-attendance",
         label: "My Attendance",
         icon: ContactRound
+    },
+    {
+        href: "/leave-request",
+        label: "Leaves",
+        icon: CalendarDays
     },
 ]
 

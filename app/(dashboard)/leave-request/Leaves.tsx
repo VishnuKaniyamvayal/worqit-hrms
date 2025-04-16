@@ -1,0 +1,34 @@
+"use client"
+
+import React from 'react'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import Heading from '@/components/Heading'
+import MyRequests from './_components/MyRequests'
+
+const Leaves = ({ isApprover }: { isApprover: boolean }) => {
+    return (
+        <div>
+            <Tabs defaultValue={"my_requests"} className="mt-2 w-full">
+                <div className='flex gap-4 justify-start items-center'>
+                    <Heading heading='Leaves' className='' />
+                    {isApprover &&
+                        <TabsList className="grid grid-cols-2 w-[300px]">
+                            <TabsTrigger value="my_requests">My Requests</TabsTrigger>
+                            <TabsTrigger value="approval_queue">Approval Queue</TabsTrigger>
+                        </TabsList>
+                    }
+                </div>
+                <TabsContent value="my_requests">
+                    <MyRequests />
+                </TabsContent>
+                <TabsContent value="approval_queue">
+
+                </TabsContent>
+            </Tabs>
+
+
+        </div>
+    )
+}
+
+export default Leaves
