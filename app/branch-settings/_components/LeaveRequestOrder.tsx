@@ -1,29 +1,40 @@
-// src/app/page.tsx
-
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { MultiSelect } from "@/components/multi-select";
+import { Control, useWatch } from "react-hook-form";
 
-function LeaveRequestOrder({ adminUsers }: { adminUsers: any[] }) {
-    const [selectedApprovers, setSelectedApprovers] = useState<string[]>([]);
-    // TODO CHANGE ONVALUECHANGE AND ALSO SET DEFAULT VALUE
+type Props = {
+    adminUsers: any[];
+    name: string;
+    control: Control<any>;
+    onChange: (value: string[]) => void;
+    value: string[];
+};
+
+function LeaveRequestOrder({ adminUsers, name, control, value, onChange }: Props) {
+    const selectedApprovers = useWatch({ control, name }) || [];
+    const idToAdminMap = adminUsers.reduce((map, admin) => {
+        map[admin.value] = admin.label;
+        return map;
+    }, {});
     return (
         <div className=" max-w-xl">
             <MultiSelect
                 options={adminUsers}
-                onValueChange={(e) => { setSelectedApprovers(e); }}
-                defaultValue={selectedApprovers}
+                onValueChange={(e) => { onChange(e) }}
+                defaultValue={value}
+                value={selectedApprovers as string[]}
                 placeholder="Select Approvers in Order"
                 variant="inverted"
-                animation={2}
+                animation={1}
                 maxCount={3}
             />
             <div className="mt-4">
                 <h2 className="text-xl font-semibold">Approvers Order</h2>
                 <ul className="list-disc list-inside">
-                    {selectedApprovers.map((approver, index) => (
-                        <li key={approver}>{index + 1}. {approver}</li>
+                    {(selectedApprovers as string[]).map((approverId: string, index: number) => (
+                        <li key={approverId}>{index + 1}. {idToAdminMap[approverId]}</li>
                     ))}
                 </ul>
             </div>

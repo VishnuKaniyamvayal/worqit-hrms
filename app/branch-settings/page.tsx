@@ -1,26 +1,28 @@
 import React from 'react'
 import { BranchSettingsForm } from './_components/BranchSettingsForm'
-import { Settings, Shield, Speech } from 'lucide-react'
+import { Settings } from 'lucide-react'
 import { getAllBranches } from '@/actions/settings/Branches'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/utils/authOptions'
-import { UserType } from '@prisma/client'
-import { getAdminUsers } from '@/actions/settings/BranchSettings'
+import { BranchSettings, UserType } from '@prisma/client'
+import { getAdminUsers, getSettingsByBranchId } from '@/actions/settings/BranchSettings'
 
 const page = async () => {
 
+    // TODO: Create a branch manager assign functionality for admin
+
     const branches = await getAllBranches()
     const user = await getServerSession(authOptions)
-    const adminUsers = await getAdminUsers();
-    const adminUsersList = adminUsers.map((user) => ({ value: user.id, label: (user.employee_name + " - " + user.branch?.branch_name + " - " + user.designation.designation) }));
-    console.log(adminUsersList)
+    let currentSettings = await getSettingsByBranchId(user?.user.branchId as string) as BranchSettings
+    const adminUsers = await getAdminUsers() as Array<any>;
+    const adminUsersList = adminUsers.map((user) => ({ value: user.id, label: (user?.employee_name + " - " + user.branch?.branch_name + " - " + user.designation.designation) }));
     return (
         <div className='w-full'>
             <div className='flex justify-start gap-4 items-center my-4'>
                 <h3 className='text-2xl font-bold'>Branch Settings</h3>
                 <Settings className='text-primary' />
             </div>
-            <BranchSettingsForm adminUsers={adminUsersList} branches={branches} userBranchId={user?.user.branchId as string} userRole={user?.user.role as UserType} />
+            <BranchSettingsForm currentSettings={currentSettings} adminUsers={adminUsersList} branches={branches} userRole={user?.user.role as UserType} />
         </div>
     )
 }

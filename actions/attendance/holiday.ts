@@ -26,7 +26,7 @@ export async function getAllHoliday() {
     if (user.user.role == UserType.MANAGER) {
         condition = {
             where: {
-                is_working_day: true,
+                is_working_day: false,
                 branch_id: user.user.branchId as string
             },
             include: {

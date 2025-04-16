@@ -21,38 +21,66 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { Branch, UserType } from "@prisma/client"
+import { Branch, BranchSettings, UserType } from "@prisma/client"
 import { useMutation } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { AddDesignation } from "@/actions/settings/Designations"
 import { branchSettingsFormSchema } from "@/schema/BranchSettingsFormSchema"
 import LeaveRequestOrder from "./LeaveRequestOrder"
+import { getSettingsByBranchId, updatebranchSettings } from "@/actions/settings/BranchSettings"
+import { useEffect, useState } from "react"
+import LeaveRequestOrderE from "./LeaveRequestOrderE"
 
 type branchSettingsForm = z.infer<typeof branchSettingsFormSchema>
 
-export function BranchSettingsForm({ userRole, branches, userBranchId, adminUsers }: { userRole: UserType, branches: Branch[], userBranchId: string, adminUsers: any[] }) {
+export function BranchSettingsForm({ userRole, branches, adminUsers, currentSettings, onBranchChange }: { userRole: UserType, branches: Branch[], adminUsers: any[], currentSettings: BranchSettings, onBranchChange?: (branchId: string) => void }) {
 
-    const defaultValues: Partial<branchSettingsForm> = {
-        branch_id: userRole == UserType.MANAGER ? userBranchId : ""
-    }
+    const [currentSettingsDefault, setCurrentSettingsDefault] = useState<BranchSettings>(currentSettings)
 
     const form = useForm<branchSettingsForm>({
         resolver: zodResolver(branchSettingsFormSchema),
-        defaultValues,
-        mode: "onChange",
+        defaultValues: {
+            branch_id: currentSettingsDefault.branch_id,
+            casual_leave_months: currentSettingsDefault.casual_leave_months,
+            casual_leave_per_unit: currentSettingsDefault.casual_leave_per_unit,
+            leave_request_order: currentSettingsDefault.leave_request_order as string[],
+            leave_request_order_emergency: currentSettingsDefault.leave_request_order_emergency as string[],
+            punch_grace_minutes: currentSettingsDefault.punch_grace_minutes,
+            work_hours_per_day: currentSettingsDefault.work_hours_per_day,
+        },
     })
 
     const onSubmit = (values: branchSettingsForm) => {
-        toast.loading("Saving...", { id: "desig" });
+        toast.loading("Loading...", { id: "desig" });
+        saveMutation.mutate(values)
+    }
+
+    const whenBranchChange = async (branchId: string) => {
+        getMutation.mutate(branchId)
     }
 
     const saveMutation = useMutation({
-        mutationFn: AddDesignation,
+        mutationFn: updatebranchSettings,
         onSuccess: () => {
             toast.success("Progress Saved", { id: "desig" })
         },
         onError: () => {
             toast.success("Something went wrong", { id: "desig" })
+        }
+    })
+
+    const getMutation = useMutation({
+        mutationFn: getSettingsByBranchId,
+        onSuccess: (data) => {
+            let newData = data as BranchSettings
+            form.setValue("casual_leave_months", newData.casual_leave_months)
+            form.setValue("casual_leave_per_unit", newData.casual_leave_per_unit)
+            form.setValue("leave_request_order", newData.leave_request_order as string[])
+            form.setValue("leave_request_order_emergency", newData.leave_request_order_emergency as string[])
+            form.setValue("punch_grace_minutes", newData.punch_grace_minutes)
+            form.setValue("work_hours_per_day", newData.work_hours_per_day)
+        },
+        onError: () => {
+            toast.success("Something went wrong", { id: "getset" })
         }
     })
 
@@ -66,7 +94,15 @@ export function BranchSettingsForm({ userRole, branches, userBranchId, adminUser
                         render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Branch</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <Select onValueChange={(e) => {
+                                    field.onChange(e);
+                                    if (onBranchChange) {
+                                        onBranchChange(e);
+                                    }
+                                    whenBranchChange(e);
+                                }
+                                }
+                                    defaultValue={field.value}>
                                     <FormControl>
                                         <SelectTrigger>
                                             <SelectValue placeholder="Select a branch" />
@@ -148,9 +184,53 @@ export function BranchSettingsForm({ userRole, branches, userBranchId, adminUser
                         </FormItem>
                     )}
                 />
-                <LeaveRequestOrder adminUsers={adminUsers} />
+                <FormField
+                    control={form.control}
+                    name="leave_request_order"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Leave request order</FormLabel>
+                            <FormControl>
+                                <LeaveRequestOrder
+                                    key={form.watch("branch_id")}
+                                    name={field.name}
+                                    control={form.control}
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    adminUsers={adminUsers}
+                                />
+                            </FormControl>
+                            <FormDescription>
+                            </FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                >
+                </FormField>
+                <FormField
+                    control={form.control}
+                    name="leave_request_order_emergency"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Leave request order on Emergency</FormLabel>
+                            <FormControl>
+                                <LeaveRequestOrderE
+                                    key={form.watch("branch_id")}
+                                    name={field.name}
+                                    control={form.control}
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    adminUsers={adminUsers} />
+                            </FormControl>
+                            <FormDescription>
+                            </FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                >
+                </FormField>
                 <div className="flex justify-end gap-3">
-                    <Button type="submit" disabled={saveMutation.isPending}>Submit</Button>
+                    <Button type="submit" disabled={saveMutation.isPending || getMutation.isPending}>Submit</Button>
                 </div>
             </form>
         </Form>

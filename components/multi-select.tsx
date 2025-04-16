@@ -117,6 +117,8 @@ interface MultiSelectProps
      * Optional, can be used to add custom styles.
      */
     className?: string;
+
+    value: string[];
 }
 
 export const MultiSelect = React.forwardRef<
@@ -132,6 +134,7 @@ export const MultiSelect = React.forwardRef<
             placeholder = "Select options",
             animation = 0,
             maxCount = 3,
+            value = [],
             modalPopover = false,
             asChild = false,
             className,
@@ -139,8 +142,7 @@ export const MultiSelect = React.forwardRef<
         },
         ref
     ) => {
-        const [selectedValues, setSelectedValues] =
-            React.useState<string[]>(defaultValue);
+        const selectedValues = value ?? [];
         const [isPopoverOpen, setIsPopoverOpen] = React.useState(false);
         const [isAnimating, setIsAnimating] = React.useState(false);
 
@@ -152,7 +154,7 @@ export const MultiSelect = React.forwardRef<
             } else if (event.key === "Backspace" && !event.currentTarget.value) {
                 const newSelectedValues = [...selectedValues];
                 newSelectedValues.pop();
-                setSelectedValues(newSelectedValues);
+                // setSelectedValues(newSelectedValues);
                 onValueChange(newSelectedValues);
             }
         };
@@ -161,12 +163,12 @@ export const MultiSelect = React.forwardRef<
             const newSelectedValues = selectedValues.includes(option)
                 ? selectedValues.filter((value) => value !== option)
                 : [...selectedValues, option];
-            setSelectedValues(newSelectedValues);
+            // setSelectedValues(newSelectedValues);
             onValueChange(newSelectedValues);
         };
 
         const handleClear = () => {
-            setSelectedValues([]);
+            // setSelectedValues([]);
             onValueChange([]);
         };
 
@@ -176,7 +178,7 @@ export const MultiSelect = React.forwardRef<
 
         const clearExtraOptions = () => {
             const newSelectedValues = selectedValues.slice(0, maxCount);
-            setSelectedValues(newSelectedValues);
+            // setSelectedValues(newSelectedValues);
             onValueChange(newSelectedValues);
         };
 
@@ -185,7 +187,7 @@ export const MultiSelect = React.forwardRef<
                 handleClear();
             } else {
                 const allValues = options.map((option) => option.value);
-                setSelectedValues(allValues);
+                // setSelectedValues(allValues);
                 onValueChange(allValues);
             }
         };
