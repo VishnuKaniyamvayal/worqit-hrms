@@ -230,6 +230,8 @@ model LeaveRequest {
   branch_id String
   branch    Branch   @relation(fields: [branch_id], references: [id])
 
+  half_day            Boolean
+  half_time           String?
   isEmergency         Boolean
   status              LeaveRequestStatus @default(PENDING)
   current_approver_id String? // if null it is not approved

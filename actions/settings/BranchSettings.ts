@@ -90,7 +90,7 @@ export const getSettingsByBranchId = async (id: string) => {
         throw new Error("User not authenticated")
     }
     let condition: any
-    if ((user.user.role == UserType.ADMIN) || user.user.role == UserType.MANAGER && user.user.branchId == id) {
+    if ((user.user.role == UserType.ADMIN) || user.user.role == UserType.MANAGER && user.user.branchId == id || user.user.role == UserType.EMPLOYEE && user.user.branchId == id) {
         condition = {
             where: {
                 branch_id: id

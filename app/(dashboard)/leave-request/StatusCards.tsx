@@ -5,15 +5,20 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card"
+import { LeaveRequest } from "@prisma/client"
 
-export function StatusCards() {
+
+export function StatusCards({ clCycle, myLeaves, totalCls }: { clCycle: number, myLeaves: LeaveRequest[], totalCls: number }) {
     return (
         <div className="flex flex-col md:flex-row justify-start px-10 my-5 flex-shrink gap-2">
             <Card className="@container/card w-full md:w-auto">
                 <CardHeader className="relative">
                     <CardDescription>CL Status</CardDescription>
                     <CardTitle className="@[250px]/card:text-3xl text-4xl font-semibold tabular-nums">
-                        <span className="text-primary">4</span> out of 5
+                        <span className="text-primary">{
+
+                        }
+                        </span> out of {totalCls}
                     </CardTitle>
                 </CardHeader>
                 <CardFooter className="flex-col items-start gap-1 text-sm">
@@ -21,7 +26,7 @@ export function StatusCards() {
                         Casual leaves remaining
                     </div>
                     <div className="text-muted-foreground">
-                        <sup>*</sup>Casual leaves reset every X months
+                        <sup>*</sup>Casual leaves reset every {clCycle} months
                     </div>
                 </CardFooter>
             </Card>

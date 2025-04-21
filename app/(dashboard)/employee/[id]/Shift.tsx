@@ -2,7 +2,7 @@ import React from 'react'
 import { DangerWarning } from './_components/DangerWarning'
 import { getAllShiftsByUserId } from '@/actions/shifts/getAllShiftsbyUserId'
 import ChangeShiftButton from './_components/ChangeShiftButton'
-import { userShiftAssignments } from '@/lib/datatables/userShiftAssignments'
+import { userShiftAssignments } from '@/app/_datatables/userShiftAssignments'
 import DataTable from '@/components/DataTable'
 
 const Shift = async ({ id }: { id: string }) => {

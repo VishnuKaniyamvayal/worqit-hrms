@@ -1,6 +1,6 @@
 import DataTable from '@/components/DataTable'
 import React from 'react'
-import { shiftTable } from '@/lib/datatables/shifts'
+import { shiftTable } from '@/app/_datatables/shifts'
 import { getAllShifts } from '@/actions/settings/Shifts'
 import { AddShiftDialog } from './_components/AddShiftDialog'
 

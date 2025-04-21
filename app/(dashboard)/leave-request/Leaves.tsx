@@ -4,8 +4,10 @@ import React from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import Heading from '@/components/Heading'
 import MyRequests from './_components/MyRequests'
+import { LeaveRequest } from '@prisma/client'
+import ApprovalQueue from './_components/ApprovalQueue'
 
-const Leaves = ({ isApprover }: { isApprover: boolean }) => {
+const Leaves = ({ isApprover, clCycle, myLeaves, totalCls, ApproverQueue }: { isApprover: boolean, clCycle: number, myLeaves: LeaveRequest[], totalCls: number, ApproverQueue: LeaveRequest[] }) => {
     return (
         <div>
             <Tabs defaultValue={"my_requests"} className="mt-2 w-full">
@@ -19,10 +21,10 @@ const Leaves = ({ isApprover }: { isApprover: boolean }) => {
                     }
                 </div>
                 <TabsContent value="my_requests">
-                    <MyRequests />
+                    <MyRequests clCycle={clCycle} myLeaves={myLeaves} totalCls={totalCls} />
                 </TabsContent>
                 <TabsContent value="approval_queue">
-
+                    <ApprovalQueue ApproverQueue={ApproverQueue} />
                 </TabsContent>
             </Tabs>
 

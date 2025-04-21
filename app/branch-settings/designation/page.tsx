@@ -1,6 +1,6 @@
 import { getAllDesignations } from '@/actions/settings/Designations'
 import DataTable from '@/components/DataTable'
-import { designationTable } from '@/lib/datatables/Designations'
+import { designationTable } from '@/app/_datatables/Designations'
 import React from 'react'
 import { AddDesignationDialog } from './_components/AddDesignationDialog'
 

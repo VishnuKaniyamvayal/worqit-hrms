@@ -1,7 +1,7 @@
 import Heading from '@/components/Heading'
 import React from 'react'
 import EmployeesTable from '@/components/DataTable'
-import { employeeTable, employeeTableMobile } from '@/lib/datatables/employeeTable'
+import { employeeTable, employeeTableMobile } from '@/app/_datatables/employeeTable'
 import { getAllEmployees } from '@/actions/employees/GetEmployees'
 
 const page = async () => {
