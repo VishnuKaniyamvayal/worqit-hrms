@@ -1,9 +1,10 @@
 "use server"
 
 import { getPrismaClient } from "@/lib/prisma";
-import { tenantId, tenants } from "@/lib/tenants";
+import { tenantId } from "@/lib/tenants";
 import { leaveRequestSchema } from "@/schema/LeaveRequestSchema";
 import { authOptions } from "@/utils/authOptions";
+import { availableCls, getAvailableCls } from "@/utils/clLogics";
 import { LeaveRequestStatus, UserType } from "@prisma/client";
 import { getServerSession } from "next-auth";
 import { z } from "zod";
@@ -81,6 +82,36 @@ export const createLeaveRequest = async (form: z.infer<typeof leaveRequestSchema
         throw new Error("You already have a leave request in this date range")
     }
 
+
+    // check the cl limit
+    const clConfig: availableCls = getAvailableCls(settings.casual_leave_months, settings.casual_leave_per_unit)
+    // get the users approved leave requests within this span
+    const usersApprovedLeaveRequests = await client.leaveRequest.findMany({
+        where: {
+            user_id: user.user.id,
+            status: {
+                equals: LeaveRequestStatus.APPROVED
+            },
+            AND: [
+                { from_date: { lte: clConfig.spanEnd } },
+                { to_date: { gte: clConfig.spanStart } }
+            ]
+        },
+        select: {
+            from_date: true,
+            to_date: true
+        }
+    });
+
+    // count total leave days within this span
+    let totalTakenLeaves = 0;
+    for (const leave of usersApprovedLeaveRequests) {
+        const start = new Date(Math.max(leave.from_date.getTime(), clConfig.spanStart.getTime()));
+        const end = new Date(Math.min(leave.to_date.getTime(), clConfig.spanEnd.getTime()));
+        const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+        totalTakenLeaves += days;
+    }
+
     await client.leaveRequest.create({
         data: {
             from_date: data.from_date,
@@ -91,6 +122,7 @@ export const createLeaveRequest = async (form: z.infer<typeof leaveRequestSchema
             isEmergency: data.isEmergency,
             status: LeaveRequestStatus.PENDING,
             is_approved: false,
+            is_casual_leave: clConfig.availableLeaves > totalTakenLeaves,
             current_approver_id: firstApprover,
             half_day: data.is_half_day,
             half_time: data.is_half_day ? data.half_time : "",

@@ -23,6 +23,8 @@ enum AttendanceStatus {
   WEEK_OFF
   CASUAL_LEAVE
   CASUAL_LEAVE_HALF
+  REPORTED_LEAVE
+  REPORTED_LEAVE_HALF
   OFF_DAY_PRESENT
   OFF_DAY_HALF
   HOLIDAY_PRESENT
@@ -236,6 +238,7 @@ model LeaveRequest {
   status              LeaveRequestStatus @default(PENDING)
   current_approver_id String? // if null it is not approved
   current_approver    User?              @relation(name: "ApproverLeaveRequests", fields: [current_approver_id], references: [id])
+  is_casual_leave     Boolean            @default(false)
 
   approved_by Json?
   is_approved Boolean
