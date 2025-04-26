@@ -246,6 +246,8 @@ model LeaveRequest {
   comments    String?
   created_at  DateTime @default(now())
   updated_at  DateTime @updatedAt
+
+  @@map("leave_request")
 }
 
 model UserShiftAssignment {
