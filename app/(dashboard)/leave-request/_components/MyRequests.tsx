@@ -5,11 +5,11 @@ import { LeaveRequest } from '@prisma/client'
 import DataTable from '@/components/DataTable'
 import { LeaveRequestTableColumns } from '@/app/_datatables/LeaveRequestTable'
 
-const MyRequests = ({ clCycle, myLeaves, totalCls }: { clCycle: number, myLeaves: LeaveRequest[], totalCls: number }) => {
+const MyRequests = ({ clCycle, myLeaves, totalLeaves, userTakenCls }: { clCycle: number, myLeaves: LeaveRequest[], totalLeaves: number, userTakenCls: number }) => {
 
     return (
         <div className='flex flex-col gap-4'>
-            <StatusCards clCycle={clCycle} myLeaves={myLeaves} totalCls={totalCls} />
+            <StatusCards userTakenCls={userTakenCls} clCycle={clCycle} myLeaves={myLeaves} totalLeaves={totalLeaves} />
             <div className='flex justify-end'>
                 <LeaveRequestDialog />
             </div>

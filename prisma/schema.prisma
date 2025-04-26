@@ -180,6 +180,7 @@ model Punch {
   id         String   @id @default(uuid())
   user_id    String
   user       User     @relation(fields: [user_id], references: [id])
+  emp_id     String
   branch_id  String
   branch     Branch   @relation(fields: [branch_id], references: [id])
   punch_time DateTime @default(now())

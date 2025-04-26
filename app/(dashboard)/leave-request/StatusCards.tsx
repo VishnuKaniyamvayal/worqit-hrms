@@ -8,7 +8,10 @@ import {
 import { LeaveRequest } from "@prisma/client"
 
 
-export function StatusCards({ clCycle, myLeaves, totalCls }: { clCycle: number, myLeaves: LeaveRequest[], totalCls: number }) {
+export function StatusCards({ clCycle, myLeaves, totalLeaves, userTakenCls }: { clCycle: number, myLeaves: LeaveRequest[], totalLeaves: number, userTakenCls: number }) {
+
+    const approved = myLeaves.filter((leave) => leave.status === "APPROVED").length
+
     return (
         <div className="flex flex-col md:flex-row justify-start px-10 my-5 flex-shrink gap-2">
             <Card className="@container/card w-full md:w-auto">
@@ -16,9 +19,9 @@ export function StatusCards({ clCycle, myLeaves, totalCls }: { clCycle: number, 
                     <CardDescription>CL Status</CardDescription>
                     <CardTitle className="@[250px]/card:text-3xl text-4xl font-semibold tabular-nums">
                         <span className="text-primary">{
-
+                            userTakenCls
                         }
-                        </span> out of {totalCls}
+                        </span> out of {totalLeaves}
                     </CardTitle>
                 </CardHeader>
                 <CardFooter className="flex-col items-start gap-1 text-sm">
@@ -34,7 +37,7 @@ export function StatusCards({ clCycle, myLeaves, totalCls }: { clCycle: number, 
                 <CardHeader className="relative">
                     <CardDescription>Request Status</CardDescription>
                     <CardTitle className="@[250px]/card:text-3xl text-4xl font-semibold tabular-nums">
-                        <span className="text-primary">1</span> out of 2
+                        <span className="text-primary">{approved}</span> out of {myLeaves.length}
                     </CardTitle>
                 </CardHeader>
                 <CardFooter className="flex-col items-start gap-1 text-sm">

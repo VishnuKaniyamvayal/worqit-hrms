@@ -7,7 +7,7 @@ import MyRequests from './_components/MyRequests'
 import { LeaveRequest } from '@prisma/client'
 import ApprovalQueue from './_components/ApprovalQueue'
 
-const Leaves = ({ isApprover, clCycle, myLeaves, totalCls, ApproverQueue }: { isApprover: boolean, clCycle: number, myLeaves: LeaveRequest[], totalCls: number, ApproverQueue: LeaveRequest[] }) => {
+const Leaves = ({ isApprover, clCycle, myLeaves, ApproverQueue, totalLeaves, userTakenCls }: { isApprover: boolean, clCycle: number, myLeaves: LeaveRequest[], ApproverQueue: LeaveRequest[], totalLeaves: number, userTakenCls: number }) => {
     return (
         <div>
             <Tabs defaultValue={"my_requests"} className="mt-2 w-full">
@@ -21,7 +21,7 @@ const Leaves = ({ isApprover, clCycle, myLeaves, totalCls, ApproverQueue }: { is
                     }
                 </div>
                 <TabsContent value="my_requests">
-                    <MyRequests clCycle={clCycle} myLeaves={myLeaves} totalCls={totalCls} />
+                    <MyRequests userTakenCls={userTakenCls} totalLeaves={totalLeaves} clCycle={clCycle} myLeaves={myLeaves} />
                 </TabsContent>
                 <TabsContent value="approval_queue">
                     <ApprovalQueue ApproverQueue={ApproverQueue} />
