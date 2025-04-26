@@ -8,9 +8,9 @@ interface Props {
 }
 const UserAttendanceCalendar = async ({ userId }: Props) => {
 
-    let legend: { status: AttendanceStatus, color: string }[] = []
+    const legend: { status: AttendanceStatus, color: string }[] = []
 
-    for (let status in AttendanceStatus) {
+    for (const status in AttendanceStatus) {
         legend.push({
             status: status as AttendanceStatus,
             color: getAttendanceStatusTailwindColor(status as AttendanceStatus)
@@ -30,7 +30,7 @@ const UserAttendanceCalendar = async ({ userId }: Props) => {
     return (
         <div>
             {/* CALENDAR */}
-            <UserCalendar initialEvents={events} userId={userId} />
+            <UserCalendar initialEvents={events} />
             {/* legend */}
             <div className="flex flex-wrap gap-2 my-2 justify-center">
                 {

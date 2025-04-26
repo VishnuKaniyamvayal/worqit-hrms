@@ -17,7 +17,7 @@ import { useTransition } from "react"
 import { toast } from "sonner"
 
 export function RejectionDialog({ id }: { id: string }) {
-    const [isPending, startTransition] = useTransition();
+    const [, startTransition] = useTransition();
     const router = useRouter()
 
     const rejectionMutation = useMutation({

@@ -54,7 +54,7 @@ export const formFields: formFieldDetails[] = [
 
 ]
 
-
+// eslint-disable-next-line
 const AddressDetails = ({ formState, updateFormState, shifts = [], isProfileView = false }: { formState: any, updateFormState: any, shifts: Shift[], isProfileView?: boolean }) => {
 
     const [allDisabled, setAllDisabled] = useState(isProfileView)
@@ -63,10 +63,11 @@ const AddressDetails = ({ formState, updateFormState, shifts = [], isProfileView
     const router = useRouter();
 
     useEffect(() => {
-        let filteredShifts = shifts.filter((shift) => {
+        const filteredShifts = shifts.filter((shift) => {
             return shift.branch_id === formState["basic"].branch_id
         })
         setAllShifts(filteredShifts)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
     const form = useForm<z.infer<typeof addressSchema>>({

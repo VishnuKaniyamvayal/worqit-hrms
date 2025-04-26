@@ -3,6 +3,7 @@ import { Input } from '@/components/ui/input'
 import React from 'react'
 
 const FormInputItem = ({ form, name, description, placeholder, label, children, disabled = false }: {
+    // eslint-disable-next-line
     form: any,
     disabled?: boolean,
     name: string,

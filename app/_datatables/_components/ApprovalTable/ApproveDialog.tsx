@@ -19,7 +19,7 @@ import { useTransition } from "react"
 import { toast } from "sonner"
 
 export function ApproveDialog({ id }: { id: string }) {
-    const [isPending, startTransition] = useTransition();
+    const [, startTransition] = useTransition();
     const router = useRouter()
 
     const approvalMutation = useMutation({

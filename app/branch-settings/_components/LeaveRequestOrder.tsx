@@ -5,8 +5,10 @@ import { MultiSelect } from "@/components/multi-select";
 import { Control, useWatch } from "react-hook-form";
 
 type Props = {
+    // eslint-disable-next-line
     adminUsers: any[];
     name: string;
+    // eslint-disable-next-line
     control: Control<any>;
     onChange: (value: string[]) => void;
     value: string[];

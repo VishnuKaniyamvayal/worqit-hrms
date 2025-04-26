@@ -114,9 +114,9 @@ export function ShiftChangeForm({ shifts, userId, createMode = false, shiftAssin
                                 !createMode ?
                                     <>
                                         <FormDescription>
-                                            Enter <span className="text-primary">"CHANGE SHIFT"</span> below inorder to continue
+                                            Enter <span className="text-primary">{"CHANGE SHIFT"}</span> below inorder to continue
                                         </FormDescription>
-                                        <Input onChange={(e) => { e.target.value == "CHANGE SHIFT" ? setIsValid(false) : setIsValid(true) }} />
+                                        <Input onChange={(e) => { if (e.target.value == "CHANGE SHIFT") { setIsValid(false) } else { setIsValid(true) } }} />
                                     </>
                                     :
                                     <FormDescription>

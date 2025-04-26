@@ -65,7 +65,7 @@ export default function HCalendar({ branches, user, events }: { branches: Branch
                         </CalendarNextTrigger>
                     </div>
                     <div className="flex-1 px-6 overflow-hidden">
-                        <CalendarMonthView handleClick={handleDateClick} />
+                        <CalendarMonthView toolTipText='Click to view Holiday' handleClick={handleDateClick} />
                     </div>
                 </div>
             </Calendar>

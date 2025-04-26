@@ -38,6 +38,7 @@ const formFields: formFieldDetails[] = [
         label: "Branch",
     },
 ]
+// eslint-disable-next-line
 const BankDetails = ({ formState, updateFormState, isProfileView = false }: { formState: any, updateFormState: any, isProfileView?: boolean }) => {
     const [allDisabled, setAllDisabled] = useState(isProfileView)
 

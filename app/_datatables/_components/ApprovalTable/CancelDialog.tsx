@@ -18,7 +18,7 @@ import { useTransition } from "react"
 import { toast } from "sonner"
 
 export function CancelDialog({ id, status }: { id: string, status: LeaveRequestStatus }) {
-    const [isPending, startTransition] = useTransition();
+    const [, startTransition] = useTransition();
     const router = useRouter()
 
     const cancel = useMutation({

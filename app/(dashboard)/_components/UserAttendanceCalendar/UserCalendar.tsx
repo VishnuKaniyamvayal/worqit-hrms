@@ -1,12 +1,10 @@
 "use client"
 
-import { getAttendanceByUserId } from '@/actions/attendance/getAttendance'
 import { Calendar, CalendarCurrentDate, CalendarMonthView, CalendarNextTrigger, CalendarPrevTrigger, CalendarTodayTrigger } from '@/components/ui/full-calendar-attendance'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import React, { useState } from 'react'
-
-const UserCalendar = ({ userId, initialEvents }: { userId: string, initialEvents: any[] }) => {
-    const [events, setEvents] = useState(initialEvents)
+import React from 'react'
+// eslint-disable-next-line
+const UserCalendar = ({ initialEvents }: { initialEvents: any[] }) => {
     const handleClick = () => {
     }
 

@@ -16,7 +16,11 @@ const DataColumn = ({ icon, name, data, tooltipText, isCopy = true }: props) => 
 
     return (
         <TooltipWrapper text={isCopy ? (tooltipText || 'Click to copy') : ""}>
-            <div onClick={(e) => { isCopy && handleCopy(e, data) }} className='flex flex-col items-center py-2 col-span-1 justify-center hover:cursor-pointer'>
+            <div onClick={(e) => {
+                if (isCopy) {
+                    handleCopy(e, data)
+                }
+            }} className='flex flex-col items-center py-2 col-span-1 justify-center hover:cursor-pointer'>
                 <div className='flex flex-col items-start'>
                     <div className='flex gap-1'>
                         {icon}

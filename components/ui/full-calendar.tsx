@@ -354,7 +354,7 @@ const CalendarMonthView = ({ handleClick, toolTipText }: { handleClick: (date: D
                         isSameDay(event.start, _date)
                     );
                     return (
-                        <TooltipWrapper text={currentEvents.length > 0 ? (toolTipText || "Click to view holiday") : (toolTipText || 'Click to mark as holiday')}>
+                        <TooltipWrapper key={_date.toString()} text={currentEvents.length > 0 ? (toolTipText || "Click to view holiday") : (toolTipText || 'Click to mark as holiday')}>
                             <div
                                 className={cn(
                                     'ring-1 p-2 text-sm text-muted-foreground ring-border overflow-auto cursor-pointer hover:bg-muted transition-colors duration-200',

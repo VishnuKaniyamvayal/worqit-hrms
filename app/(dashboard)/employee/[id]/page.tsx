@@ -6,6 +6,9 @@ import { getEmployeeById } from '@/actions/employees/GetEmployees'
 import GeneralData from './GeneralData'
 import Shift from './Shift'
 import UserAttendanceCalendar from '../../_components/UserAttendanceCalendar/UserAttendanceCalendar'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/utils/authOptions'
+import { getAllShifts } from '@/actions/settings/Shifts'
 
 const page = async ({ params }: { params: { id: string } }) => {
     const { id } = params
@@ -15,7 +18,8 @@ const page = async ({ params }: { params: { id: string } }) => {
             <h5 className='font-bold'>User Not Found</h5>
         </div>
     }
-
+    const userSession = await getServerSession(authOptions)
+    const shifts = await getAllShifts()
     return (
         <div className='flex flex-col w-full'>
             <Heading heading='Employee Profile' className='' />
@@ -35,7 +39,7 @@ const page = async ({ params }: { params: { id: string } }) => {
                             <TabsTrigger value="other">Other</TabsTrigger>
                         </TabsList>
                         <TabsContent value="basic_details">
-                            <GeneralData userData={userData} />
+                            <GeneralData shifts={shifts} userSession={userSession} userData={userData} />
                         </TabsContent>
                         <TabsContent value="attendance">
                             <UserAttendanceCalendar userId={id} />

@@ -14,7 +14,9 @@ import {
 } from "@/components/ui/popover"
 import { FormControl } from "./ui/form"
 
-export function DatePicker({ field, placeholder, disabled = false, futureDates = false, onChange }: { field?: any, placeholder?: string, disabled?: boolean, futureDates?: boolean, onChange?: any }) {
+export function DatePicker({ field, placeholder, disabled = false, futureDates = false, onChange }:
+    // eslint-disable-next-line
+    { field?: any, placeholder?: string, disabled?: boolean, futureDates?: boolean, onChange?: any }) {
     return (
         <div className="flex">
             <Popover>

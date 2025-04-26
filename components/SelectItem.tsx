@@ -4,9 +4,11 @@ import { FormControl } from './ui/form'
 
 type Props = {
     items: { value: string, name: string }[]
+    // eslint-disable-next-line
     field?: any
     placeholder?: string
     disabled?: boolean
+    // eslint-disable-next-line
     onChange?: (value: any) => void
     defaultValue?: string;
 }

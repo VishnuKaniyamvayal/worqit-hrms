@@ -1,5 +1,4 @@
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { formatDate } from "@/utils/dateFormat";
 import { getDatesBetween } from "@/utils/getDatesBetween";
 import { LeaveRequest, LeaveRequestStatus } from "@prisma/client";

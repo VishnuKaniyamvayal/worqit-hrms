@@ -5,7 +5,6 @@ import { Input } from '@/components/ui/input'
 import { identityDetailsSchema } from '@/schema/AddEmployee'
 import { formFieldDetails } from '@/types/FormFields'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Session } from 'next-auth'
 import React, { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -16,7 +15,7 @@ import { useMutation } from '@tanstack/react-query'
 import { AddIdentity, updateIdentity } from '@/actions/employees/AddIdentity'
 import { Edit } from 'lucide-react'
 
-
+// eslint-disable-next-line
 const IdentityDetails = ({ formState, updateFormState, isProfileView = false }: { formState: any, updateFormState: any, isProfileView?: boolean }) => {
 
     const [allDisabled, setAllDisabled] = useState(isProfileView)

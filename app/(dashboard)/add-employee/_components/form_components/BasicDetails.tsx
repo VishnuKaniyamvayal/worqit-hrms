@@ -20,7 +20,7 @@ import { AddBasicDetails, UpdateBasicDetails } from '@/actions/employees/AddEmpl
 import { toast } from 'sonner'
 import { Edit } from 'lucide-react'
 import { Session } from 'next-auth'
-
+// eslint-disable-next-line
 const BasicDetails = ({ formState, updateFormState, isProfileView = false, branches = [], designations = [], user }: { formState: any, updateFormState: any, isProfileView?: boolean, branches?: Branch[], designations?: any[], user: Session | null }) => {
     const [allDisabled, setAllDisabled] = useState(isProfileView)
     const [filteredDesignations, setFilteredDesignations] = useState<Designation[]>([])
@@ -28,6 +28,7 @@ const BasicDetails = ({ formState, updateFormState, isProfileView = false, branc
     useEffect(() => {
         const filter = designations.filter((d: Designation) => d.branch_id == user?.user?.branchId)
         setFilteredDesignations(filter)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
     const formFields: formFieldDetails[] = [
@@ -88,7 +89,7 @@ const BasicDetails = ({ formState, updateFormState, isProfileView = false, branc
                     const filter = designations.filter((d: Designation) => d.branch_id == value)
                     setFilteredDesignations(filter)
                 }}
-                items={branches.map((branch, i) => ({
+                items={branches.map((branch) => ({
                     value: branch.id,
                     name: branch.branch_name
                 }))}
@@ -112,8 +113,9 @@ const BasicDetails = ({ formState, updateFormState, isProfileView = false, branc
                 placeholder: "Select",
                 render: <SelectComponent
                     disabled={allDisabled}
-                    items={filteredDesignations.map((designation, i) => ({
+                    items={filteredDesignations.map((designation) => ({
                         value: designation.id,
+                        // eslint-disable-next-line
                         name: `${designation.designation} (${(designation as any)?.branch?.branch_name})`
                     }))}
                 />

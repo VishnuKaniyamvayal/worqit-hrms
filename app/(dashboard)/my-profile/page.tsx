@@ -1,7 +1,5 @@
 import React from 'react'
 import ProfileSection from '../employee/[id]/ProfileSection'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/utils/authOptions'
 import { getMyProfile } from '@/actions/employees/GetEmployees'
 
 const page = async () => {

@@ -39,6 +39,7 @@ import { useHotkeys } from 'react-hotkeys-hook';
 import { TooltipWrapper } from '../providers/ToolTipProvider';
 import { AttendanceStatus } from '@prisma/client';
 
+// eslint-disable-next-line
 const monthEventVariants = cva('size-2 rounded-full', {
     variants: {
         variant: {
@@ -371,7 +372,7 @@ const CalendarMonthView = ({ handleClick, toolTipText }: { handleClick: (date: D
                     );
 
                     return (
-                        <TooltipWrapper text={currentEvents.length > 0 ? (toolTipText || "Click to view holiday") : (toolTipText || 'Click to mark as holiday')}>
+                        <TooltipWrapper key={_date.toString()} text={currentEvents.length > 0 ? (toolTipText || "Click to view holiday") : (toolTipText || 'Click to mark as holiday')}>
                             <div
                                 className={cn(
                                     `ring-1 p-2 text-sm ring-border bg-opacity-90 overflow-auto cursor-pointer hover:bg-muted hover:text-muted-foreground transition-colors duration-200`,

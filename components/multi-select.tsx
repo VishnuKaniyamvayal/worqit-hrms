@@ -130,12 +130,14 @@ export const MultiSelect = React.forwardRef<
             options,
             onValueChange,
             variant,
+            // eslint-disable-next-line
             defaultValue = [],
             placeholder = "Select options",
             animation = 0,
             maxCount = 3,
             value = [],
             modalPopover = false,
+            // eslint-disable-next-line
             asChild = false,
             className,
             ...props

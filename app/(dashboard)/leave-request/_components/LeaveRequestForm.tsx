@@ -30,7 +30,7 @@ import { useRouter } from "next/navigation"
 type leaveRequestFormValues = z.infer<typeof leaveRequestSchema>
 
 export function LeaveREquestForm() {
-    const [isPending, startTransition] = useTransition();
+    const [, startTransition] = useTransition();
     const router = useRouter();
 
     const form = useForm<leaveRequestFormValues>({
@@ -76,7 +76,12 @@ export function LeaveREquestForm() {
                                     <FormControl>
                                         <Switch id="is_one_day"
                                             checked={field.value}
-                                            onCheckedChange={(e) => { field.onChange(e); !e && form.setValue("is_half_day", false) }}
+                                            onCheckedChange={(e) => {
+                                                field.onChange(e);
+                                                if (!e) {
+                                                    form.setValue("is_half_day", false);
+                                                }
+                                            }}
                                         />
                                     </FormControl>
                                 </div>
@@ -98,7 +103,12 @@ export function LeaveREquestForm() {
                                         <Switch id="is_half_day"
                                             disabled={!isOneDayLeave}
                                             checked={field.value}
-                                            onCheckedChange={(e) => { field.onChange(e); !e && form.setValue("half_time", undefined) }}
+                                            onCheckedChange={(e) => {
+                                                field.onChange(e);
+                                                if (!e) {
+                                                    form.setValue("half_time", undefined);
+                                                }
+                                            }}
                                         />
                                     </FormControl>
                                 </div>
@@ -119,7 +129,12 @@ export function LeaveREquestForm() {
                                 <FormItem>
                                     <FormLabel>From Date:</FormLabel>
                                     <FormControl>
-                                        <DatePicker onChange={(e: Date) => { field.onChange(e); isOneDayLeave && form.setValue("to_date", e) }} field={field} placeholder="Select Date" futureDates={true} />
+                                        <DatePicker onChange={(e: Date) => {
+                                            field.onChange(e);
+                                            if (isOneDayLeave) {
+                                                form.setValue("to_date", e)
+                                            }
+                                        }} field={field} placeholder="Select Date" futureDates={true} />
                                     </FormControl>
                                     <FormDescription>
                                     </FormDescription>

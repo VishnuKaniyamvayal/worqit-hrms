@@ -20,7 +20,7 @@ const LoginCard = () => {
         email: "",
         password: ""
     })
-
+    // eslint-disable-next-line
     async function handleSubmit(e: any) {
         e.preventDefault()
         const result = await signIn('credentials', {

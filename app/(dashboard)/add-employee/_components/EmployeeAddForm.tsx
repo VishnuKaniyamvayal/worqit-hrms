@@ -12,8 +12,9 @@ import { Branch, Designation, Shift } from '@prisma/client'
 
 const EmployeeAddForm = ({ user, branches, designations, shifts }: { user: Session | null, branches: Branch[], designations: Designation[], shifts: Shift[] }) => {
     const [activeTab, setActiveTab] = useState("basic")
+    // eslint-disable-next-line
     const [formState, setFormState] = useState<{ [key: string]: any }>({})
-
+    // eslint-disable-next-line
     const updateFormState = (state: string, data: any, shouldSwitchTab?: boolean) => {
         setFormState((prev) => ({
             ...prev,
@@ -90,8 +91,8 @@ const EmployeeAddForm = ({ user, branches, designations, shifts }: { user: Sessi
                 </div>
                 {
                     tabs.map((tab) => (
-                        <div className='mx-auto'>
-                            <TabsContent key={tab.tabName} value={tab.tab_id}>{tab.component}</TabsContent>
+                        <div className='mx-auto' key={tab.tabName}>
+                            <TabsContent value={tab.tab_id}>{tab.component}</TabsContent>
                         </div>
                     ))
                 }

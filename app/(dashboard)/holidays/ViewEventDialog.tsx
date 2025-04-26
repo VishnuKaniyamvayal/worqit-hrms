@@ -1,7 +1,6 @@
 import {
     AlertDialog,
     AlertDialogAction,
-    AlertDialogCancel,
     AlertDialogContent,
     AlertDialogDescription,
     AlertDialogHeader,
@@ -32,7 +31,7 @@ export function ViewEventDialog(
                     <AlertDialogDescription className="">
                         {
                             events.map((event, index) => (
-                                <p className="">{index + 1}. {event?.title}</p>
+                                <p key={index + 1} className="">{index + 1}. {event?.title}</p>
                             ))
                         }
                     </AlertDialogDescription>

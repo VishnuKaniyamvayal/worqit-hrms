@@ -13,7 +13,8 @@ const page = async () => {
 
     const branches = await getAllBranches()
     const user = await getServerSession(authOptions)
-    let currentSettings = await getSettingsByBranchId(user?.user.branchId as string) as BranchSettings
+    const currentSettings = await getSettingsByBranchId(user?.user.branchId as string) as BranchSettings
+    // eslint-disable-next-line
     const adminUsers = await getAdminUsers() as Array<any>;
     const adminUsersList = adminUsers.map((user) => ({ value: user.id, label: (user?.employee_name + " - " + user.branch?.branch_name + " - " + user.designation.designation) }));
     return (

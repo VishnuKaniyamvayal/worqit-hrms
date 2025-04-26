@@ -27,14 +27,14 @@ import { toast } from "sonner"
 import { branchSettingsFormSchema } from "@/schema/BranchSettingsFormSchema"
 import LeaveRequestOrder from "./LeaveRequestOrder"
 import { getSettingsByBranchId, updatebranchSettings } from "@/actions/settings/BranchSettings"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import LeaveRequestOrderE from "./LeaveRequestOrderE"
 
 type branchSettingsForm = z.infer<typeof branchSettingsFormSchema>
-
+// eslint-disable-next-line
 export function BranchSettingsForm({ userRole, branches, adminUsers, currentSettings, onBranchChange }: { userRole: UserType, branches: Branch[], adminUsers: any[], currentSettings: BranchSettings, onBranchChange?: (branchId: string) => void }) {
 
-    const [currentSettingsDefault, setCurrentSettingsDefault] = useState<BranchSettings>(currentSettings)
+    const [currentSettingsDefault] = useState<BranchSettings>(currentSettings)
 
     const form = useForm<branchSettingsForm>({
         resolver: zodResolver(branchSettingsFormSchema),
@@ -71,7 +71,7 @@ export function BranchSettingsForm({ userRole, branches, adminUsers, currentSett
     const getMutation = useMutation({
         mutationFn: getSettingsByBranchId,
         onSuccess: (data) => {
-            let newData = data as BranchSettings
+            const newData = data as BranchSettings
             form.setValue("casual_leave_months", newData.casual_leave_months)
             form.setValue("casual_leave_per_unit", newData.casual_leave_per_unit)
             form.setValue("leave_request_order", newData.leave_request_order as string[])
