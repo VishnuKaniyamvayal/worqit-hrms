@@ -8,20 +8,6 @@ const UserCalendar = ({ initialEvents }: { initialEvents: any[] }) => {
     const handleClick = () => {
     }
 
-    // const handleMonthChange = async (month: number, year: number) => {
-    //     const updatedEvents = await getAttendanceByUserId(userId, month, year)
-    //     const newEvents = updatedEvents.map((data) => {
-    //         return ({
-    //             id: data.id,
-    //             start: data.date,
-    //             end: data.date,
-    //             title: "1",
-    //             status: data.status
-    //         })
-    //     })
-    //     setEvents(newEvents)
-    // }
-
     return (
         <Calendar
             events={initialEvents}

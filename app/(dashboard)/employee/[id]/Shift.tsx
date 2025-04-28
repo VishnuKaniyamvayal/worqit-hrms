@@ -16,9 +16,6 @@ const Shift = async ({ id }: { id: string }) => {
                 </div>
                 <h4 className='font-bold my-2'>Shift assignment history</h4>
                 <DataTable columns={userShiftAssignments} data={userShifts} />
-                {/* TODO */}
-                {/* add option to select then shift in the employee add form*/}
-                {/* complete the attendance data */}
             </div>
         </div>
     )

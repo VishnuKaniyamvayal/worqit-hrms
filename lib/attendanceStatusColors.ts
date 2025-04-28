@@ -26,6 +26,10 @@ export function getAttendanceStatusTailwindColor(status: AttendanceStatus): stri
             return "bg-indigo-600 text-white"; // Indigo
         case AttendanceStatus.RESTRICTED_HOLIDAY:
             return "bg-amber-800 text-white"; // Brown (closest)
+        case AttendanceStatus.REPORTED_LEAVE:
+            return "bg-red-700 text-white"; // red
+        case AttendanceStatus.REPORTED_LEAVE_HALF:
+            return "bg-red-900 text-white"; // red
         case AttendanceStatus.ON_DUTY:
             return "bg-teal-500 text-black"; // Teal
         case AttendanceStatus.PENDING:

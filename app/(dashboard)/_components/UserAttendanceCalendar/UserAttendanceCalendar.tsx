@@ -77,6 +77,10 @@ function getAttendanceStatusTailwindColor(status: AttendanceStatus): string {
             return "bg-amber-800 text-amber-800"; // Brown (closest)
         case AttendanceStatus.ON_DUTY:
             return "bg-teal-500 text-teal-500 "; // Teal
+        case AttendanceStatus.REPORTED_LEAVE_HALF:
+            return "bg-red-900 text-red-900 "; // Red
+        case AttendanceStatus.REPORTED_LEAVE:
+            return "bg-red-700 text-red-700 "; // Red
         case AttendanceStatus.PENDING:
             return "bg-yellow-500 text-yellow-500 "; // Yellow/Amber
         default:

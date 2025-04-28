@@ -22,10 +22,13 @@ import {
 } from "@/components/ui/select"
 import { Shift } from "@prisma/client"
 import { Input } from "@/components/ui/input"
-import { useState } from "react"
+import { useState, useTransition } from "react"
 import { useMutation } from "@tanstack/react-query"
 import { changeShift, createShiftAssignment } from "@/actions/shifts/changeShift"
 import { toast } from "sonner"
+import { AlertDialogCancel } from "@/components/ui/alert-dialog"
+import { AlertDialogAction } from "@radix-ui/react-alert-dialog"
+import { useRouter } from "next/navigation"
 
 const FormSchema = z.object({
     shift: z
@@ -38,6 +41,9 @@ export function ShiftChangeForm({ shifts, userId, createMode = false, shiftAssin
 
     const [isValid, setIsValid] = useState(true)
 
+    const [, startTransition] = useTransition();
+    const router = useRouter();
+
     const form = useForm<z.infer<typeof FormSchema>>({
         resolver: zodResolver(FormSchema),
     })
@@ -49,6 +55,9 @@ export function ShiftChangeForm({ shifts, userId, createMode = false, shiftAssin
         }) => changeShift(data.newShiftId, data.userId),
         onSuccess: () => {
             toast.success("Shift Changed Successfully", { id: "change" })
+            startTransition(() => {
+                router.refresh()
+            })
         },
         onError: (message) => {
             toast.error(message.message, { id: "change" })
@@ -129,7 +138,13 @@ export function ShiftChangeForm({ shifts, userId, createMode = false, shiftAssin
                         </FormItem>
                     )}
                 />
-                <Button type="submit" disabled={(isValid && !createMode) || createMutation.isPending || changeMutation.isPending}>{!createMode ? "Change" : "Assign"}</Button>
+                <AlertDialogCancel className="mr-5">Cancel</AlertDialogCancel>
+                <AlertDialogAction>
+                    <Button
+                        type="submit" disabled={(isValid && !createMode) || createMutation.isPending || changeMutation.isPending}>
+                        {!createMode ? "Change" : "Assign"}
+                    </Button>
+                </AlertDialogAction>
             </form>
         </Form>
     )
