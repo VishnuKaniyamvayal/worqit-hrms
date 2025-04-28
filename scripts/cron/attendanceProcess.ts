@@ -30,7 +30,7 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
     const prismaClient = new PrismaClient({
         datasources: {
             db: {
-                url: "mysql://client:sntech123321@localhost:3306/sntech"
+                url: tenant.dbUrl
             }
         }
     })
