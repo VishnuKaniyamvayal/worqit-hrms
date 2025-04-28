@@ -23,6 +23,10 @@ const sidebarNavItems = [
         title: "Shifts",
         href: "/branch-settings/shift",
     },
+    {
+        title: "Salary Components",
+        href: "/branch-settings/salary",
+    },
 ]
 
 interface SettingsLayoutProps {

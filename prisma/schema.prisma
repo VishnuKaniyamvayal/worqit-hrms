@@ -89,6 +89,8 @@ model User {
   user_shift_assignments UserShiftAssignment[]
   UserLeaveRequests      LeaveRequest[]        @relation(name: "UserLeaveRequests")
   ApproverLeaveRequests  LeaveRequest[]        @relation(name: "ApproverLeaveRequests")
+  UserBaseSalary         UserBaseSalary[]
+  UserSalaryComponent    UserSalaryComponent[]
 
   @@map("users")
 }
@@ -296,4 +298,41 @@ model BranchSettings {
 
   @@unique([branch_id]) // One settings per branch
   @@map("branch_settings")
+}
+
+// salary process
+model SalaryComponents {
+  id                  String                @id @default(uuid())
+  name                String
+  short_name          String
+  type                Boolean // True => addition False => Deduction
+  formula             String?
+  defaultValue        Decimal? // if default value. it is editable
+  UserSalaryComponent UserSalaryComponent[]
+
+  @@map("salary_components")
+}
+
+model UserBaseSalary {
+  id          String  @id @default(uuid())
+  user_id     String
+  user        User    @relation(fields: [user_id], references: [id])
+  base_salary Decimal
+
+  effective_from DateTime
+  effective_to   DateTime? // NULL means current base salary
+
+  @@map("user_base_salary")
+}
+
+model UserSalaryComponent {
+  id                  String           @id @default(uuid())
+  user_id             String
+  user                User             @relation(fields: [user_id], references: [id])
+  salary_component_id String
+  salary_component    SalaryComponents @relation(fields: [salary_component_id], references: [id])
+  amount              Decimal? // if no formula then use this
+  isFormula           Boolean          @default(false)
+
+  @@map("user_salary_component")
 }

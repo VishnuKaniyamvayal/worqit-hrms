@@ -152,3 +152,34 @@ export const getAllEmployees = async () => {
 
     return data
 }
+
+export const getAllTemp = async () => {
+    const user = await getServerSession(authOptions);
+    if (!user) {
+        throw new Error("User not authenticated");
+    }
+    const data = await getPrismaClient(user.user.tenantId as tenantId).user.findMany({
+        select: {
+            id: true,
+            employee_id: true,
+            profile: true,
+            employee_name: true,
+            email: true,
+            mobile_number: true,
+            date_of_joining: true,
+            user_type: true,
+            branch: true,
+            designation: true,
+
+        },
+        where: {
+            is_active: true,
+        }
+    })
+
+    if (!data || data.length === 0) {
+        return [];
+    }
+
+    return data
+}

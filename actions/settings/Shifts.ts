@@ -78,6 +78,21 @@ export async function getAllShifts() {
     return await getPrismaClient(user?.user.tenantId as tenantId).shift.findMany(condition);
 }
 
+export async function getAllShiftsTemp() {
+
+    const user = await getServerSession(authOptions)
+
+    if (!user) {
+        throw new Error("User not authenticated")
+    }
+
+    return await getPrismaClient(user?.user.tenantId as tenantId).shift.findMany({
+        include: {
+            branch: true
+        }
+    });
+}
+
 export async function getShiftsByBranchId(userId: string) {
 
     const user = await getServerSession(authOptions)
