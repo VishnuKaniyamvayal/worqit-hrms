@@ -304,7 +304,7 @@ model BranchSettings {
 model SalaryComponents {
   id                  String                @id @default(uuid())
   name                String
-  short_name          String
+  short_name          String                @unique
   type                Boolean // True => addition False => Deduction
   formula             String?
   defaultValue        Decimal? // if default value. it is editable
