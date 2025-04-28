@@ -100,11 +100,11 @@ const Sample = ({ users, shifts }: { users: Employee[], shifts: any[] }) => {
                         name="user_d"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Branch</FormLabel>
+                                <FormLabel>Employee</FormLabel>
                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                                     <FormControl>
                                         <SelectTrigger>
-                                            <SelectValue placeholder="Select a branch" />
+                                            <SelectValue placeholder="select employee" />
                                         </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
@@ -158,7 +158,7 @@ const Sample = ({ users, shifts }: { users: Employee[], shifts: any[] }) => {
                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                                     <FormControl>
                                         <SelectTrigger>
-                                            <SelectValue placeholder="Select a branch" />
+                                            <SelectValue placeholder="Select Employee" />
                                         </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
