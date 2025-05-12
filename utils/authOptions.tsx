@@ -24,7 +24,7 @@ export const authOptions: AuthOptions = {
                 const prisma = getPrismaClient(tenant)
                 let user
                 user = await prisma.user.findUnique({
-                    where: { email: credentials.email },
+                    where: { email: credentials.email, is_active: true },
                     include: {
                         designation: true
                     }

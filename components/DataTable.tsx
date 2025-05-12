@@ -34,7 +34,7 @@ import { CircleXIcon } from "lucide-react"
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
     data: TData[]
-    searchableFields?: { key: string, name: string }[]
+    searchableFields?: { key: string, name: string, options?: any[] }[]
     className?: string
 }
 
@@ -44,7 +44,7 @@ export default function DataTable<TData, TValue>({ columns, data, searchableFiel
     )
 
     const [currentFilters, setCurrentFilters] = useState<{ id: string, value: string }[]>([])
-    const [selectedSearchableField, setSelectedSearchableField] = useState<{ key: string, name: string }>(searchableFields.length > 0 ? searchableFields[0] : { key: "", name: "" })
+    const [selectedSearchableField, setSelectedSearchableField] = useState<{ key: string, name: string, options?: any[] }>(searchableFields.length > 0 ? searchableFields[0] : { key: "", name: "" })
 
     const table = useReactTable({
         data,
@@ -90,46 +90,65 @@ export default function DataTable<TData, TValue>({ columns, data, searchableFiel
         <div className={`flex flex-col flex-1 gap-5 ${className}`}>
             {/* search */}
             {
-                (searchableFields!.length > 0) &&
-                <div className="flex justify-start gap-2 flex-col">
-                    <div className="flex gap-2 justify-start">
-                        <Input
-                            placeholder="Search"
-                            value={(table.getColumn(selectedSearchableField.key)?.getFilterValue() as string) ?? ""}
-                            onChange={(event) => handleSearch(event.target.value)}
-                            className="max-w-xs"
-                        />
-                        {/* search box */}
-                        <div className="flex">
-                            <Select value={selectedSearchableField.key} onValueChange={handleValueChange}>
-                                <SelectTrigger className="w-[180px]">
-                                    <SelectValue placeholder="Column" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {
-                                        searchableFields.map((field, index) => (
-                                            <SelectItem key={index} value={field.key}>{field.name}</SelectItem>
-                                        ))
-                                    }
-                                </SelectContent>
-                            </Select>
+                (searchableFields!.length > 0) && (
+                    <div className="flex justify-start gap-2 flex-col">
+                        <div className="flex gap-2 justify-start">
+                            {
+                                selectedSearchableField.options ?
+                                    <Select
+                                        value={(table.getColumn(selectedSearchableField.key)?.getFilterValue() as string) ?? ""}
+                                        onValueChange={(value) => handleSearch(value)}
+                                    >
+                                        <SelectTrigger className="w-[180px]">
+                                            <SelectValue placeholder={`Select ${selectedSearchableField.name}`} />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {selectedSearchableField.options.map((option) => (
+                                                <SelectItem key={option} value={option}>
+                                                    {option}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    : <Input
+                                        placeholder="Search"
+                                        value={(table.getColumn(selectedSearchableField.key)?.getFilterValue() as string) ?? ""}
+                                        onChange={(event) => handleSearch(event.target.value)}
+                                        className="max-w-xs"
+                                    />
+                            }
+
+                            {/* search box */}
+                            <div className="flex">
+                                <Select value={selectedSearchableField.key} onValueChange={handleValueChange}>
+                                    <SelectTrigger className="w-[180px]">
+                                        <SelectValue placeholder="Column" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {
+                                            searchableFields.map((field, index) => (
+                                                <SelectItem key={index} value={field.key}>{field.name}</SelectItem>
+                                            ))
+                                        }
+                                    </SelectContent>
+                                </Select>
+                            </div>
                         </div>
-                    </div>
-                    {/* applied filters */}
-                    <div className="flex flex-wrap gap-1">
-                        {
-                            currentFilters.length > 0 && <p className="text-xs text-muted-foreground p-1">Applied Filters :</p>
-                        }
-                        {
-                            currentFilters.map((filter, index) => {
-                                const keyField = searchableFields.find((field) => field.key == filter.id)
-                                return (
-                                    <Badge onClick={() => { handleClearFilter(filter.id) }} key={index} variant="secondary" className="!pl-2 !py-1">{`${keyField?.name} : ${filter.value}`}<CircleXIcon size={13} className="ml-1 text-red-900 cursor-pointer" /></Badge>
-                                )
-                            })
-                        }
-                    </div>
-                </div>
+                        {/* applied filters */}
+                        <div className="flex flex-wrap gap-1">
+                            {
+                                currentFilters.length > 0 && <p className="text-xs text-muted-foreground p-1">Applied Filters :</p>
+                            }
+                            {
+                                currentFilters.map((filter, index) => {
+                                    const keyField = searchableFields.find((field) => field.key == filter.id)
+                                    return (
+                                        <Badge onClick={() => { handleClearFilter(filter.id) }} key={index} variant="secondary" className="!pl-2 !py-1">{`${keyField?.name} : ${filter.value}`}<CircleXIcon size={13} className="ml-1 text-red-900 cursor-pointer" /></Badge>
+                                    )
+                                })
+                            }
+                        </div>
+                    </div>)
             }
 
             <div className="rounded-md border w-full">

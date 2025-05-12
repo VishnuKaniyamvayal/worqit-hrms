@@ -48,7 +48,7 @@ export async function middleware(request: NextRequest) {
 
     // Role-based access check
     for (const [protectedPath, allowedRoles] of Object.entries(roleProtectedRoutes)) {
-        if (path.startsWith(protectedPath) && !allowedRoles.includes(token.role)) {
+        if (path == protectedPath && !allowedRoles.includes(token.role)) {
             return new NextResponse('Unauthorized: Insufficient permissions', {
                 status: 403
             });

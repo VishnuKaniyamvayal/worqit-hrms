@@ -24,6 +24,7 @@ import FormulaBuilder from "./FormulaBuilder"
 import { SalaryComponents } from "@prisma/client"
 import { createSalaryComponent } from "@/actions/settings/Salary"
 import { DecimalToString } from "@/types/serializeTypes"
+import { useRouter } from "next/navigation"
 
 type serializedSalaryComponents = DecimalToString<SalaryComponents>
 
@@ -34,6 +35,8 @@ export function SalaryComponentsForm({ salaryComponents }: { salaryComponents: s
     const [isDerived, setIsDerived] = useState(false)
     // This can come from your database or API.
 
+    const router = useRouter()
+
     const form = useForm<z.infer<typeof salaryComponentsSchema>>({
         resolver: zodResolver(salaryComponentsSchema),
         mode: "onChange",
@@ -42,6 +45,7 @@ export function SalaryComponentsForm({ salaryComponents }: { salaryComponents: s
     const onSubmit = (values: z.infer<typeof salaryComponentsSchema>) => {
         toast.loading("Saving...", { id: "sam" });
         saveMutation.mutate(values)
+        router.push("/branch-settings/salary")
     }
     const saveMutation = useMutation({
         mutationFn: createSalaryComponent,

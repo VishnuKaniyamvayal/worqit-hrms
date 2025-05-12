@@ -8,9 +8,10 @@ import { authOptions } from "@/utils/authOptions"
 import { SalaryComponents, UserType } from "@prisma/client"
 import { Decimal } from "@prisma/client/runtime/library"
 import { getServerSession } from "next-auth"
+import { revalidatePath } from "next/cache"
 import { z } from "zod"
 
-type serializedSalaryComponents = DecimalToString<SalaryComponents>
+export type serializedSalaryComponents = DecimalToString<SalaryComponents>
 
 export const getAllSalaryComponents = async () => {
     const user = await getServerSession(authOptions)
@@ -109,6 +110,8 @@ export const createSalaryComponent = async (form: z.infer<typeof salaryComponent
             defaultValue: data.default_value !== undefined ? new Decimal(data.default_value) : null
         }
     })
+
+    revalidatePath("/branch-settings/salary")
 
     return !!res
 }
