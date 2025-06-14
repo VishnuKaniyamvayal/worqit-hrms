@@ -324,8 +324,7 @@ model UserBaseSalary {
   user        User    @relation(fields: [user_id], references: [id])
   base_salary Decimal // 0 if the base salary is DAILY
 
-  salary_type SalaryType
-
+  salary_type    SalaryType
   effective_from DateTime
   effective_to   DateTime? // NULL means current base salary
 
