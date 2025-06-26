@@ -46,7 +46,7 @@ function randomPassword(length = 16) {
 async function main() {
   // Banner
   console.log(colorize('\n========================================', colors.fg.cyan));
-  console.log(colorize('   Worqit HRMS Tenant Creator 🚀', colors.fg.magenta) + colorize('ശ്രദ്ധയോടെ കൈകാര്യം ചെയ്യുക', colors.fg.yellow));
+  console.log(colorize('   Worqit HRMS Tenant Creator 🚀', colors.fg.magenta) + colorize('Only for Worqit HRMS', colors.fg.yellow));
   console.log(colorize('========================================\n', colors.fg.cyan));
 
   // 1. Get tenant info from CLI or prompt
