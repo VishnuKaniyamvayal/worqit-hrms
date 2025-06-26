@@ -45,7 +45,7 @@ export const getEmployeeById = async (id: string) => {
         }
     })
 
-    let userData = await client.user.findUnique({
+    const userData = await client.user.findUnique({
         where: {
             id,
             ...branch_id_condition,
@@ -83,7 +83,7 @@ export const getMyProfile = async () => {
             shift: true
         }
     })
-    let userData = await client.user.findUnique({
+    const userData = await client.user.findUnique({
         where: {
             id: id,
             branch_id: user.user.branchId,

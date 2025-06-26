@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "next lint",
     "migrate-all": "tsx scripts/db-migrate-all.ts",
-    "sync": "tsx scripts/sync-db.ts"
+    "sync": "tsx scripts/sync-db.ts",
+    "create-tenant": "tsx scripts/create-tenant.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",

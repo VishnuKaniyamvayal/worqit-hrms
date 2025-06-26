@@ -8,6 +8,7 @@ import {
     getFilteredRowModel,
     getPaginationRowModel,
     useReactTable,
+    RowSelectionState,
 } from "@tanstack/react-table"
 
 import {
@@ -27,41 +28,78 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import { Input } from "./ui/input"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "./ui/button"
 import { Badge } from "./ui/badge"
 import { CircleXIcon } from "lucide-react"
+import { Checkbox } from "@/components/ui/checkbox"
+
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
     data: TData[]
     searchableFields?: { key: string, name: string, options?: any[] }[]
     className?: string
+    enableRowSelection?: boolean
+    onSelectionChange?: (selectedRows: TData[]) => void
 }
 
-export default function DataTable<TData, TValue>({ columns, data, searchableFields = [], className = "" }: DataTableProps<TData, TValue>) {
-    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(
-        []
-    )
-
+export default function DataTable<TData, TValue>({ columns, data, searchableFields = [], className = "", enableRowSelection = false, onSelectionChange }: DataTableProps<TData, TValue>) {
+    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+    const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
     const [currentFilters, setCurrentFilters] = useState<{ id: string, value: string }[]>([])
     const [selectedSearchableField, setSelectedSearchableField] = useState<{ key: string, name: string, options?: any[] }>(searchableFields.length > 0 ? searchableFields[0] : { key: "", name: "" })
 
+    // Add checkbox column to the beginning of columns if enabled
+    const columnsWithSelection: ColumnDef<TData, TValue>[] = enableRowSelection ? [
+        {
+            id: "select",
+            header: ({ table }) => (
+                <Checkbox
+                    checked={table.getIsAllPageRowsSelected()}
+                    onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+                    aria-label="Select all"
+                />
+            ),
+            cell: ({ row }) => (
+                <Checkbox
+                    checked={row.getIsSelected()}
+                    onCheckedChange={(value) => row.toggleSelected(!!value)}
+                    aria-label="Select row"
+                />
+            ),
+            enableSorting: false,
+            enableHiding: false,
+        },
+        ...columns,
+    ] : columns
+
     const table = useReactTable({
         data,
-        columns,
+        columns: columnsWithSelection,
         getCoreRowModel: getCoreRowModel(),
         onColumnFiltersChange: setColumnFilters,
         getFilteredRowModel: getFilteredRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
+        onRowSelectionChange: setRowSelection,
         state: {
             columnFilters,
+            rowSelection,
         },
         initialState: {
             pagination: {
                 pageSize: 7
             }
-        }
+        },
+        enableRowSelection: enableRowSelection,
     })
+
+    // Effect to handle selection changes
+    useEffect(() => {
+        if (enableRowSelection && onSelectionChange) {
+            const selectedRows = table.getSelectedRowModel().rows.map(row => row.original)
+            onSelectionChange(selectedRows)
+        }
+    }, [rowSelection, enableRowSelection, onSelectionChange, table])
 
     const handleSearch = (value: string) => {
         table.getColumn(selectedSearchableField.key)?.setFilterValue(value);
@@ -187,7 +225,7 @@ export default function DataTable<TData, TValue>({ columns, data, searchableFiel
                             ))
                         ) : (
                             <TableRow>
-                                <TableCell colSpan={columns.length} className="h-24 text-center">
+                                <TableCell colSpan={columnsWithSelection.length} className="h-24 text-center">
                                     No results.
                                 </TableCell>
                             </TableRow>
@@ -198,6 +236,12 @@ export default function DataTable<TData, TValue>({ columns, data, searchableFiel
 
             {/* pagination */}
             <div className="flex items-center justify-end space-x-2 py-4">
+                {enableRowSelection && (
+                    <div className="flex-1 text-sm text-muted-foreground">
+                        {table.getFilteredSelectedRowModel().rows.length} of{" "}
+                        {table.getFilteredRowModel().rows.length} row(s) selected.
+                    </div>
+                )}
                 <Button
                     variant="outline"
                     size="sm"

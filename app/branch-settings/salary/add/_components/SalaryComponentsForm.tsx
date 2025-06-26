@@ -50,7 +50,7 @@ export function SalaryComponentsForm({ salaryComponents }: { salaryComponents: s
     const saveMutation = useMutation({
         mutationFn: createSalaryComponent,
         onSuccess: () => {
-            toast.success("Progress Saved", { id: "sam" })
+            toast.success("Component Created", { id: "sam" })
             form.reset()
         },
         onError: () => {

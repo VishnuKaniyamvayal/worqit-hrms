@@ -14,5 +14,6 @@ export const roleProtectedRoutes: roleTypes = {
     "/holidays": [UserType.ADMIN, UserType.MANAGER],
     "/branch-settings": [UserType.ADMIN, UserType.MANAGER],
     "/my-profile": [UserType.ADMIN, UserType.MANAGER, UserType.EMPLOYEE, UserType.CASHIER],
-    "/leave-request": [UserType.ADMIN, UserType.MANAGER, UserType.EMPLOYEE, UserType.CASHIER]
+    "/leave-request": [UserType.ADMIN, UserType.MANAGER, UserType.EMPLOYEE, UserType.CASHIER],
+    "/salary":[UserType.ADMIN, UserType.MANAGER, UserType.EMPLOYEE, UserType.CASHIER]
 };
