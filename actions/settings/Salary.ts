@@ -20,7 +20,7 @@ export const getAllSalaryComponents = async () => {
         throw new Error("User not authenticated")
     }
 
-    if (user.user.role != UserType.ADMIN) {
+    if (user.user.role != UserType.ADMIN && user.user.role != UserType.MANAGER) {
         return []
     }
 

@@ -37,6 +37,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[]
     data: TData[]
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     searchableFields?: { key: string, name: string, options?: any[] }[]
     className?: string
     enableRowSelection?: boolean
@@ -47,6 +48,7 @@ export default function DataTable<TData, TValue>({ columns, data, searchableFiel
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
     const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
     const [currentFilters, setCurrentFilters] = useState<{ id: string, value: string }[]>([])
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const [selectedSearchableField, setSelectedSearchableField] = useState<{ key: string, name: string, options?: any[] }>(searchableFields.length > 0 ? searchableFields[0] : { key: "", name: "" })
 
     // Add checkbox column to the beginning of columns if enabled
@@ -99,7 +101,8 @@ export default function DataTable<TData, TValue>({ columns, data, searchableFiel
             const selectedRows = table.getSelectedRowModel().rows.map(row => row.original)
             onSelectionChange(selectedRows)
         }
-    }, [rowSelection, enableRowSelection, onSelectionChange, table])
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [rowSelection, enableRowSelection, onSelectionChange])
 
     const handleSearch = (value: string) => {
         table.getColumn(selectedSearchableField.key)?.setFilterValue(value);

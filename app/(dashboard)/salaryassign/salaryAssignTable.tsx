@@ -2,14 +2,30 @@
 import { salaryAssignTable } from '@/app/_datatables/salaryAssignTable'
 import DataTable from '@/components/DataTable'
 import { Employee } from '@/types/employeeTable'
-import React from 'react'
+import React, { useState } from 'react'
+import { AssignDrawer } from './_components/AssignDrawer'
+import { serializedSalaryComponents } from '@/actions/settings/Salary'
 
-const salaryAssignTableComp = ({employees}:{employees:Employee[]}) => {
+interface Props {
+  employees:Employee[],
+  salaryComponents: serializedSalaryComponents[]
+}
+
+const SalaryAssignTable = ({employees,salaryComponents}:Props) => {
+
+  const [selectedEmployees, setSelectedEmployees] = useState<Employee[]>([])
+
   return (
+    <>
+    <div className='mb-5'>
+          <AssignDrawer salaryComponents={salaryComponents} selectedEmployees={selectedEmployees}/>
+        </div>
     <DataTable
             enableRowSelection
             onSelectionChange={(data)=>{
-                console.log(data)
+              if (JSON.stringify(data) !== JSON.stringify(selectedEmployees)) {
+                setSelectedEmployees(data);
+              }
             }}
 
             searchableFields={
@@ -29,7 +45,8 @@ const salaryAssignTableComp = ({employees}:{employees:Employee[]}) => {
                 ]
             }
             columns={salaryAssignTable} data={employees}/>
+            </>
   )
 }
 
-export default salaryAssignTableComp
+export default SalaryAssignTable
