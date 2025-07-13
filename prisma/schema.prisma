@@ -63,6 +63,13 @@ enum SalaryType {
   FIXED
 }
 
+enum SalaryProcessStatus {
+  GENERATED   // draft / calculated but not yet approved
+  APPROVED    // reviewed and signed‑off
+  PAID        // money actually disbursed
+  CANCELLED   // rolled back or voided
+}
+
 model User {
   id                     String                @id @default(cuid())
   employee_id            String                @unique
@@ -94,9 +101,10 @@ model User {
   user_shift_assignments UserShiftAssignment[]
   UserLeaveRequests      LeaveRequest[]        @relation(name: "UserLeaveRequests")
   ApproverLeaveRequests  LeaveRequest[]        @relation(name: "ApproverLeaveRequests")
+  PayrollProcesses       SalaryHistory[]       @relation(name: "PayrollProcessor")
   UserBaseSalary         UserBaseSalary[]
   UserSalaryComponent    UserSalaryComponent[]
-  UserSalaryHistory      salaryHistory[]
+  UserSalaryHistory      SalaryHistory[]
 
   @@map("users")
 }
@@ -180,6 +188,7 @@ model Branch {
   WorkCalendar   WorkCalendar[]
   LeaveRequest   LeaveRequest[]
   BranchSettings BranchSettings?
+  SalaryHistory  SalaryHistory[]
 
   @@map("branches")
 }
@@ -313,12 +322,13 @@ model SalaryComponents {
   short_name          String                @unique
   type                Boolean // True => addition False => Deduction
   formula             String?
-  defaultValue        Decimal? // if default value. it is editable
+  defaultValue        Decimal? // if default value. it is editable currently not considered
   UserSalaryComponent UserSalaryComponent[]
-
+  SalaryHistoryComponents SalaryHistoryComponent[]
   @@map("salary_components")
 }
 
+//currently-not-used
 model UserBaseSalary {
   id          String  @id @default(uuid())
   user_id     String
@@ -340,12 +350,61 @@ model UserSalaryComponent {
   salary_component    SalaryComponents @relation(fields: [salary_component_id], references: [id])
   amount              Decimal? // if no formula then use this
   isFormula           Boolean          @default(false)
+  effective_from      DateTime
+  effective_to        DateTime? // if null then its the current
   @@map("user_salary_component")
 }
 
-model salaryHistory {
-  id String @id @default(uuid())
-  user_id             String
-  user                User             @relation(fields: [user_id], references: [id])
-@@map("salary_history")
+model SalaryHistory {
+  id                 String               @id @default(uuid())
+  // Scope & ownership
+  user_id            String
+  user               User                 @relation(fields: [user_id], references: [id])
+  branch_id          String               // required → which branch paid this salary
+  branch             Branch               @relation(fields: [branch_id], references: [id])
+
+  // Pay period being processed (both inclusive)
+  period_start       DateTime
+  period_end         DateTime
+
+  // Audit fields
+  processed_at       DateTime             @default(now())
+  status             SalaryProcessStatus  @default(GENERATED)
+  processed_by_id    String?              // HR / Payroll user who ran the batch
+  processed_by       User?                @relation("PayrollProcessor", fields: [processed_by_id], references: [id])
+
+  // Money figures (all in the same currency)
+  gross_earnings     Decimal
+  total_deductions   Decimal
+  additional_amount  Decimal @default(0.0)
+  net_pay            Decimal
+
+  currency           String               @default("INR")
+  notes              String?
+
+  // Breakdown (1‑n rows, one per component actually paid)
+  components         SalaryHistoryComponent[]
+
+  created_at         DateTime             @default(now())
+  updated_at         DateTime             @updatedAt
+
+  @@index([user_id, period_start, period_end])
+  @@map("salary_history")
+}
+
+model SalaryHistoryComponent {
+  id                    String           @id @default(uuid())
+  salary_history_id     String
+  salary_history        SalaryHistory    @relation(fields: [salary_history_id], references: [id])
+
+  salary_component_id   String
+  salary_component      SalaryComponents @relation(fields: [salary_component_id], references: [id])
+
+  // Final amount after formula evaluation
+  amount                Decimal
+
+  created_at            DateTime         @default(now())
+
+  @@index([salary_history_id])
+  @@map("salary_history_components")
 }

@@ -12,6 +12,7 @@ export async function getAttendanceByUserId(userId: string, month: number, year:
     if (!user) {
         throw new Error("User not authenticated");
     }
+    // eslint-disable-next-line
     let condition: any
     if (user.user.role == UserType.ADMIN || user.user.role == UserType.MANAGER) {
         condition = {
