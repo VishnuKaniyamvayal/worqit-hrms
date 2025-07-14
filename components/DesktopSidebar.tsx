@@ -1,6 +1,6 @@
 "use client"
 
-import { Calendar, CalendarDays, CircleUserRound, ContactRound, HomeIcon, MenuIcon, UserRoundPlus, UsersRound, Wallet } from "lucide-react"
+import { Calendar, CalendarDays, CircleUserRound, ClipboardCheck, ContactRound, HomeIcon, MenuIcon, UserRoundPlus, UsersRound, Wallet, Workflow } from "lucide-react"
 import { Separator } from "@/components/ui/separator"
 import Link from "next/link"
 import { buttonVariants } from "./ui/button"
@@ -51,8 +51,18 @@ const routes = [
     },
     {
         href: "/salary",
-        label: "Salary",
+        label: "My Salary",
         icon: Wallet
+    },
+    {
+        href: "/salaryprocess",
+        label: "Salary Process",
+        icon: Workflow
+    },
+    {
+        href: "/salaryassign",
+        label: "Salary Assign",
+        icon: ClipboardCheck
     },
 ]
 
@@ -61,13 +71,14 @@ const DesktopSidebar = ({ userType }: { userType: UserType }) => {
 
     const pathName = usePathname()
 
-    const isActiveRoute = (route: string) => {
-        if (route == "/") {
-            return pathName === "/"
+    const isActiveRoute = (routeHref: string) => {
+        // Handle the root route separately for an exact match.
+        if (routeHref === "/") {
+            return pathName === "/";
         }
-
-        return pathName.startsWith(route)
-    }
+        // Check for an exact match or if the current path is a sub-route.
+        return pathName === routeHref || pathName.startsWith(`${routeHref}/`);
+    };
 
     return (
         <div className="hidden max-w-[280px] min-w-[280px] overflow-hidden lg:block bg-primary/5 dark:bg-secondary/50 dark:text-foreground text-muted-foreground border-r-2 border-separate">

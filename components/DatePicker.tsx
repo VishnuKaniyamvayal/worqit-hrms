@@ -42,6 +42,8 @@ export function DatePicker({ field, placeholder, disabled = false, futureDates =
                 <PopoverContent className="w-auto p-0" align="start">
                     <Calendar
                         mode="single"
+                        captionLayout="dropdown-buttons"
+                        className="rounded-md border shadow-sm"
                         selected={field.value}
                         onSelect={(e) => onChange?.(e) || field.onChange(e)}
                         disabled={(date) =>

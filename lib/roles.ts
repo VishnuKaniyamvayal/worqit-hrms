@@ -15,5 +15,7 @@ export const roleProtectedRoutes: roleTypes = {
     "/branch-settings": [UserType.ADMIN, UserType.MANAGER],
     "/my-profile": [UserType.ADMIN, UserType.MANAGER, UserType.EMPLOYEE, UserType.CASHIER],
     "/leave-request": [UserType.ADMIN, UserType.MANAGER, UserType.EMPLOYEE, UserType.CASHIER],
-    "/salary":[UserType.ADMIN, UserType.MANAGER, UserType.EMPLOYEE, UserType.CASHIER]
+    "/salary":[UserType.ADMIN, UserType.MANAGER, UserType.EMPLOYEE, UserType.CASHIER],
+    "/salaryassign":[UserType.ADMIN, UserType.MANAGER,UserType.CASHIER],
+    "/salaryprocess":[UserType.ADMIN, UserType.MANAGER, UserType.ADMIN],
 };
