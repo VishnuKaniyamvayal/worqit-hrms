@@ -16,6 +16,11 @@ enum UserType {
   EMPLOYEE
 }
 
+enum AdjustmentType {
+  ADDITION
+  DEDUCTION
+}
+
 enum AttendanceStatus {
   PRESENT
   ABSENT
@@ -366,6 +371,7 @@ model SalaryHistory {
   // Pay period being processed (both inclusive)
   period_start       DateTime
   period_end         DateTime
+  month              String
 
   // Audit fields
   processed_at       DateTime             @default(now())
@@ -379,16 +385,21 @@ model SalaryHistory {
   additional_amount  Decimal @default(0.0)
   net_pay            Decimal
 
+  adjustments         SalaryAdjustment[] 
+
   currency           String               @default("INR")
   notes              String?
 
   // Breakdown (1‑n rows, one per component actually paid)
   components         SalaryHistoryComponent[]
 
+
+
   created_at         DateTime             @default(now())
   updated_at         DateTime             @updatedAt
 
   @@index([user_id, period_start, period_end])
+  @@unique([user_id, month]) // one user should have only one month
   @@map("salary_history")
 }
 
@@ -407,4 +418,35 @@ model SalaryHistoryComponent {
 
   @@index([salary_history_id])
   @@map("salary_history_components")
+}
+
+model SalaryAdjustment {
+  id                String         @id @default(uuid())
+  salary_history_id String
+  salary_history    SalaryHistory  @relation(fields: [salary_history_id], references: [id])
+  
+  description       String // e.g., "Diwali Bonus 2025", "Sales Incentive Q3", "Salary Advance Deduction"
+  type              AdjustmentType // ADDITION or DEDUCTION
+  amount            Decimal        // The value of the adjustment
+  
+  // Adjustment Category
+  category_id       String?
+  category          AdjustmentCategory? @relation(fields: [category_id], references: [id])
+
+  created_at        DateTime       @default(now())
+
+  @@index([salary_history_id])
+  @@map("salary_adjustments")
+}
+
+// This table is ONLY for one-off adjustment types
+model AdjustmentCategory {
+  id               String   @id @default(uuid())
+  name             String   @unique // e.g., "Diwali Bonus", "Sales Incentive", "Salary Advance"
+  type             AdjustmentType // ADDITION or DEDUCTION
+  
+  // This will link to all the adjustments of this category
+  adjustments      SalaryAdjustment[]
+  
+  @@map("adjustment_categories")
 }

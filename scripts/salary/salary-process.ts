@@ -9,7 +9,7 @@ type UserSalaryComponentWithDetails = Prisma.UserSalaryComponentGetPayload<{
     }
 }>;
 
-export async function processSalary(tenant:tenant,fromDate:Date, toDate:Date, processorId:string,branchId?:string | null){
+export async function processSalary(tenant:tenant,fromDate:Date, toDate:Date, processorId:string,month:string,branchId?:string | null){
     // 💡 Set toDate to the end of the day to make the range inclusive
     const periodStartUTC = new Date(Date.UTC(
         fromDate.getUTCFullYear(),
@@ -52,6 +52,37 @@ export async function processSalary(tenant:tenant,fromDate:Date, toDate:Date, pr
 
     // get all users
     const usersToProcess = await prismaClient.user.findMany(condition);
+
+    if (usersToProcess.length === 0) {
+        console.log("No users found for the specified branch. Exiting process.");
+        return;
+    }
+    const userIdsToProcess = usersToProcess.map(u => u.id);
+
+    // 1. PRE-CHECK FOR OVERLAPPING RECORDS
+    // Fetch all existing salary records for the selected users that overlap with the new period. also month
+    console.log("Checking for existing overlapping salary records...");
+    const existingOverlappingRecords = await prismaClient.salaryHistory.findMany({
+        where: {
+            user_id: { in: userIdsToProcess },
+            OR: [
+                { // Your existing physical date overlap check
+                    period_start: { lte: periodEndUTC },
+                    period_end: { gte: periodStartUTC },
+                },
+                { // The new month identifier uniqueness check
+                    month: month,
+                }
+            ]
+        },
+        select: { user_id: true, month: true, period_start: true, period_end: true },
+    });
+
+    const usersToSkip = new Set(existingOverlappingRecords.map(r => r.user_id));
+    if (usersToSkip.size > 0) {
+        console.log(`Found ${usersToSkip.size} user(s) with overlapping records. They will be skipped.`);
+    }
+
 
     const usersAttendance = await prismaClient.attendance.findMany({
         where:{
@@ -106,6 +137,12 @@ export async function processSalary(tenant:tenant,fromDate:Date, toDate:Date, pr
 
         console.log(`\n--- Processing User: ${user.employee_name} (ID: ${user.id}) ---`);
 
+        // SKIP USER IF OVERLAP EXISTS
+        if (usersToSkip.has(user.id)) {
+            console.log(`\n--- SKIPPING User: ${user.employee_name} (ID: ${user.id}) due to an existing overlapping salary record. ---`);
+            continue; // Move to the next user
+        }
+
         // ## 1. Get the user's specific data from our Maps
         const userAttendances = attendanceByUser.get(user.id) || [];
         const userSalaryComponents = salaryComponentsByUser.get(user.id) || [];
@@ -149,11 +186,14 @@ export async function processSalary(tenant:tenant,fromDate:Date, toDate:Date, pr
                     payableDays += 1;
                     break;
                 case AttendanceStatus.HALF_DAY:
-                    payableDays += 0.5
+                    payableDays += 0.5;
+                    break;
                 case AttendanceStatus.CASUAL_LEAVE_HALF:
                     payableDays += 1;
+                    break;
                 case AttendanceStatus.OFF_DAY_HALF:
                     payableDays += 1;
+                    break;
                 case AttendanceStatus.HOLIDAY_HALF:
                     payableDays += 1;
                     break;
@@ -229,8 +269,9 @@ export async function processSalary(tenant:tenant,fromDate:Date, toDate:Date, pr
 
         // After the loop, check if any components were left unresolved
         if (unresolvedComponents.length > 0) {
-            console.error("Could not resolve some formulas due to missing base values or a circular dependency.");
+            console.error(`\n--- SKIPPING User: ${user.employee_name} due to unresolved salary formulas. ---`);
             unresolvedComponents.forEach(c => console.error(` - Failed to resolve: ${c.salary_component.short_name}`));
+            continue; // Skip to the next user instead of creating a partial record
         }
 
         // This runs after all fixed and formula-based components have been calculated.
@@ -274,13 +315,28 @@ export async function processSalary(tenant:tenant,fromDate:Date, toDate:Date, pr
             gross_earnings: grossEarnings,
             total_deductions: totalDeductions,
             net_pay: netPay,
+            month:month,
             components: { // This nested 'create' will insert all the component breakdown rows
                 create: finalHistoryComponents
             }
         });
     }
 
-    prismaClient.salaryHistory.createMany({
-        data:salaryHistoriesToCreate,
-    });
+    console.log(`\nFINALIZING: Attempting to create ${salaryHistoriesToCreate.length} new salary history records.`);
+
+    // 4. USE A TRANSACTION FOR CREATING RECORDS
+    // createMany does not support nested 'create'. A transaction ensures all or nothing.
+    console.log(`\nFINALIZING: Attempting to create ${salaryHistoriesToCreate.length} new salary history records.`);
+    if (salaryHistoriesToCreate.length > 0) {
+        const createPromises = salaryHistoriesToCreate.map(recordData =>
+            prismaClient.salaryHistory.create({
+                data: recordData
+            })
+        );
+    
+        const result = await prismaClient.$transaction(createPromises);
+        console.log(`✅ Successfully created ${result.length} salary history records.`);
+    } else {
+        console.log("No new salary history records to create.");
+    }
 }

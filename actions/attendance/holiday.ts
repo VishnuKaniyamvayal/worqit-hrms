@@ -14,7 +14,7 @@ export async function getAllHoliday() {
     if (!user || (user.user.role != UserType.ADMIN && user.user.role != UserType.MANAGER)) {
         return []
     }
-
+    // eslint-disable-next-line
     let condition: any = {
         where: {
             is_working_day: false,

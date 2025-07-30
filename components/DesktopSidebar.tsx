@@ -56,7 +56,7 @@ const routes = [
     },
     {
         href: "/salaryprocess",
-        label: "Salary Process",
+        label: "Payroll Process",
         icon: Workflow
     },
     {

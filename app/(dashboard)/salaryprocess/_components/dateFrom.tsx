@@ -13,7 +13,6 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
 import {
     Select,
     SelectContent,
@@ -21,17 +20,12 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { Session } from "next-auth"
-import { Branch, UserType } from "@prisma/client"
-import { AlertDialogCancel } from "@/components/ui/alert-dialog"
-import { useMutation } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { AlertDialogAction } from "@radix-ui/react-alert-dialog"
 import { shiftFromSchema } from "@/schema/ShiftFromSchema"
-import { TimePickerWrapper } from "@/components/wrappers/TimePickerWrapper"
-import { AddShifts } from "@/actions/settings/Shifts"
 import { dateFormSchema } from "@/schema/dateForm"
 import { DatePicker } from "@/components/DatePicker"
+import { useMutation } from "@tanstack/react-query"
+import { processEmployeeSalary } from "@/actions/salary/process"
 
 type dateFormValues = z.infer<typeof dateFormSchema>
 
@@ -43,23 +37,23 @@ export function DateForm() {
     })
 
     const onSubmit = (values: dateFormValues) => {
-        toast.loading("Saving...", { id: "desig" });
-        // saveMutation.mutate(values)
+        toast.loading("Saving...", { id: "dateform" });
+        saveMutation.mutate(values)
     }
 
-    // TODO: backend needed to be written
-    // const saveMutation = useMutation({
-    //     mutationFn: ,
-    //     onSuccess: () => {
-    //         toast.success("Progress Saved", { id: "desig" })
-    //     },
-    //     onError: () => {
-    //         toast.success("Something went wrong", { id: "desig" })
-    //     }
-    // })
+    const saveMutation = useMutation({
+        mutationFn: processEmployeeSalary,
+        onSuccess: () => {
+            toast.success("Progress Saved", { id: "dateform" })
+        },
+        onError: () => {
+            toast.success("Something went wrong", { id: "dateform" })
+        }
+    })
     return (
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                <div className="flex flex-row gap-3 mt-5 items-center">
                 <FormField
                     control={form.control}
                     name="fromDate"
@@ -97,11 +91,11 @@ export function DateForm() {
                         name="processMonth"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Branch</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormLabel>Salary Month</FormLabel>
+                                <Select onValueChange={field.onChange} >
                                     <FormControl>
                                         <SelectTrigger>
-                                            <SelectValue placeholder="Select a branch" />
+                                            <SelectValue placeholder="Select Salary Month" />
                                         </SelectTrigger>
                                     </FormControl>
                                     <SelectContent>
@@ -112,13 +106,16 @@ export function DateForm() {
                                         }
                                     </SelectContent>
                                 </Select>
+                                <FormDescription>
+                                    you cannot process same month twice for a employee
+                            </FormDescription>
                                 <FormMessage />
                             </FormItem>
                         )}
                     />
-                <div className="flex justify-end gap-3">
-                    {/* <AlertDialogCancel>Cancel</AlertDialogCancel> */}
-                    {/* <Button type="submit" disabled={saveMutation.isPending}><AlertDialogAction>Create</AlertDialogAction></Button> */}
+                    <Button type="submit" 
+                    // disabled={saveMutation.isPending}
+                    >Start Process</Button>
                 </div>
             </form>
         </Form>
