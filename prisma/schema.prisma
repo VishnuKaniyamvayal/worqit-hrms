@@ -434,6 +434,9 @@ model SalaryAdjustment {
   category          AdjustmentCategory? @relation(fields: [category_id], references: [id])
 
   created_at        DateTime       @default(now())
+  updated_at        DateTime       @updatedAt
+
+  created_by_id     String
 
   @@index([salary_history_id])
   @@map("salary_adjustments")
