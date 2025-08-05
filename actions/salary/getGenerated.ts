@@ -30,6 +30,16 @@ export const getGeneratedSalaries = async ({fromDate,toDate,month,branchId}:{fro
                     lte:toDate
                 },
                 month:month
+            },
+            include:{
+                adjustments:true,
+                components:true,
+                user:{
+                    select:{
+                        employee_name:true,
+                        employee_id:true,
+                    }
+                }
             }
         }
     }
@@ -42,6 +52,16 @@ export const getGeneratedSalaries = async ({fromDate,toDate,month,branchId}:{fro
                 },
                 month:month,
                 branch_id:branchId
+            },
+            include:{
+                adjustments:true,
+                components:true,
+                user:{
+                    select:{
+                        employee_name:true,
+                        employee_id:true,
+                    }
+                }
             }
         }
     }
