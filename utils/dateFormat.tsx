@@ -21,3 +21,8 @@ export const formatDate = (input: Date) => {
     const year = date.getFullYear()
     return `${day}${getPostfix(day)} ${month}, ${year}`
 }
+
+export function isValidDate(dateString:string) {
+    const date = new Date(dateString);
+    return !isNaN(date.getTime());
+  }

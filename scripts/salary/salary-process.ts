@@ -9,7 +9,7 @@ type UserSalaryComponentWithDetails = Prisma.UserSalaryComponentGetPayload<{
     }
 }>;
 
-export async function processSalary(tenant:tenant,fromDate:Date, toDate:Date, processorId:string,month:string,branchId?:string | null){
+export async function processSalary(tenant:tenant,fromDate:Date, toDate:Date, processorId:string,month:string,year:number,branchId?:string | null){
     // 💡 Set toDate to the end of the day to make the range inclusive
     const periodStartUTC = new Date(Date.UTC(
         fromDate.getUTCFullYear(),
@@ -316,6 +316,7 @@ export async function processSalary(tenant:tenant,fromDate:Date, toDate:Date, pr
             total_deductions: totalDeductions,
             net_pay: netPay,
             month:month,
+            year:year,
             components: { // This nested 'create' will insert all the component breakdown rows
                 create: finalHistoryComponents
             }

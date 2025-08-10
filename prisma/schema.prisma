@@ -372,7 +372,7 @@ model SalaryHistory {
   period_start       DateTime
   period_end         DateTime
   month              String
-
+  year               Int
   // Audit fields
   processed_at       DateTime             @default(now())
   status             SalaryProcessStatus  @default(GENERATED)
@@ -399,7 +399,7 @@ model SalaryHistory {
   updated_at         DateTime             @updatedAt
 
   @@index([user_id, period_start, period_end])
-  @@unique([user_id, month]) // one user should have only one month
+  @@unique([user_id, month, year]) // one user should have only one month year
   @@map("salary_history")
 }
 

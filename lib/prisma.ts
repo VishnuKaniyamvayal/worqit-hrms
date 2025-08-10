@@ -29,7 +29,7 @@ setInterval(() => {
     }
 }, 60 * 3000); // Check every 3 minute
 
-export function getPrismaClient(tenantId: tenantId) {
+export function getPrismaClient(tenantId: tenantId){
     // Enforce connection limit by disconnecting least recently used connections
     if (!prismaClients[tenantId]) {
         const tenantIds = Object.keys(prismaClients) as tenantId[];

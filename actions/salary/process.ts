@@ -9,9 +9,7 @@ import { z } from "zod";
 
 export const processEmployeeSalary = async (form: z.infer<typeof dateFormSchema> )=>{
     const { success, data } = dateFormSchema.safeParse(form)
-
     const user = await getServerSession(authOptions);
-
     if (!success) {
         throw new Error("Invalid Data")
     }
@@ -27,7 +25,8 @@ export const processEmployeeSalary = async (form: z.infer<typeof dateFormSchema>
     const currentTenant = tenants[user.user.tenantId as tenantId];
 
     try {
-        await processSalary( currentTenant ,data.fromDate, data.toDate, user.user.id, data.processMonth, user.user.role == UserType.MANAGER ? user.user.branchId : null );
+        await processSalary( currentTenant ,data.fromDate, data.toDate, user.user.id, data.processMonth, data.year ,user.user.role == UserType.MANAGER ? user.user.branchId : null );
+        return form
     } catch (error:unknown) {
         if(error instanceof Error){
             throw new Error(error.message)

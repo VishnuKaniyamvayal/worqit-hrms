@@ -6,9 +6,8 @@ import { authOptions } from "@/utils/authOptions"
 import { UserType } from "@prisma/client";
 import { getServerSession } from "next-auth"
 
-export const getGeneratedSalaries = async ({fromDate,toDate,month,branchId}:{fromDate:Date,toDate:Date, month:string,branchId?:string}) =>{
+export const getGeneratedSalaries = async ({month,branchId}:{month:string,branchId?:string}) =>{
     const session = await getServerSession(authOptions);
-    
     if(!session){
         return []
     }
@@ -25,10 +24,6 @@ export const getGeneratedSalaries = async ({fromDate,toDate,month,branchId}:{fro
     if(session.user.role == UserType.ADMIN){
         condition = {
             where:{
-                processed_at:{
-                    gte:fromDate,
-                    lte:toDate
-                },
                 month:month
             },
             include:{
@@ -46,10 +41,6 @@ export const getGeneratedSalaries = async ({fromDate,toDate,month,branchId}:{fro
     else if(session.user.role == UserType.MANAGER){
         condition = {
             where:{
-                processed_at:{
-                    gte:fromDate,
-                    lte:toDate
-                },
                 month:month,
                 branch_id:branchId
             },
@@ -68,7 +59,7 @@ export const getGeneratedSalaries = async ({fromDate,toDate,month,branchId}:{fro
     else{
         return []
     }
-
+    console.log(condition)
     const response = await getPrismaClient(session.user.tenantId as tenantId).salaryHistory.findMany(condition)
     return response;
 }

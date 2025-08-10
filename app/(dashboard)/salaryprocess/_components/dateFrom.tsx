@@ -21,18 +21,21 @@ import {
     SelectValue,
 } from "@/components/ui/select"
 import { toast } from "sonner"
-import { shiftFromSchema } from "@/schema/ShiftFromSchema"
 import { dateFormSchema } from "@/schema/dateForm"
 import { DatePicker } from "@/components/DatePicker"
 import { useMutation } from "@tanstack/react-query"
 import { processEmployeeSalary } from "@/actions/salary/process"
+import { Input } from "@/components/ui/input"
+import { useRouter } from "next/navigation"
 
 type dateFormValues = z.infer<typeof dateFormSchema>
 
 export function DateForm() {
 
+    const router = useRouter();
+
     const form = useForm<dateFormValues>({
-        resolver: zodResolver(shiftFromSchema),
+        resolver: zodResolver(dateFormSchema),
         mode: "onChange",
     })
 
@@ -40,11 +43,11 @@ export function DateForm() {
         toast.loading("Saving...", { id: "dateform" });
         saveMutation.mutate(values)
     }
-
     const saveMutation = useMutation({
         mutationFn: processEmployeeSalary,
-        onSuccess: () => {
-            toast.success("Progress Saved", { id: "dateform" })
+        onSuccess: ({processMonth, year}:dateFormValues) => {
+            toast.success("Process Completed", { id: "dateform" })
+            router.push(`payroll-history/${processMonth}/${year}`)
         },
         onError: () => {
             toast.success("Something went wrong", { id: "dateform" })
@@ -77,7 +80,7 @@ export function DateForm() {
                         <FormItem>
                             <FormLabel>Date To</FormLabel>
                             <FormControl>
-                                <DatePicker field={field} placeholder="" />
+                                <DatePicker field={field} placeholder=""/>
                             </FormControl>
                             <FormDescription>
                                This date will also be included.
@@ -113,8 +116,26 @@ export function DateForm() {
                             </FormItem>
                         )}
                     />
-                    <Button type="submit" 
-                    // disabled={saveMutation.isPending}
+                    <FormField
+                    control={form.control}
+                    name="year"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Year</FormLabel>
+                            <FormControl>
+                                <Input placeholder="" {...field} 
+                                onChange={(e) => field.onChange(Number(e.target.value))}
+                                />
+                            </FormControl>
+                            <FormDescription>
+                                Enter the Year ex.2025
+                            </FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                    <Button type="submit"
+                    disabled={saveMutation.isPending}
                     >Start Process</Button>
                 </div>
             </form>
