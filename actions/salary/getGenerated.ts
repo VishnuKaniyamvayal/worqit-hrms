@@ -3,7 +3,7 @@
 import { getPrismaClient } from "@/lib/prisma";
 import { tenantId } from "@/lib/tenants";
 import { authOptions } from "@/utils/authOptions"
-import { UserType } from "@prisma/client";
+import { Prisma, UserType } from "@prisma/client";
 import { getServerSession } from "next-auth"
 
 export const getGeneratedSalaries = async ({month,branchId}:{month:string,branchId?:string}) =>{
@@ -27,12 +27,31 @@ export const getGeneratedSalaries = async ({month,branchId}:{month:string,branch
                 month:month
             },
             include:{
-                adjustments:true,
-                components:true,
+                adjustments:{
+                    select:{
+                        amount:true,
+                        description:true,
+                    }
+                },
+                components:{
+                    select:{
+                        salary_component:{
+                            select:{
+                                name:true,
+                            }
+                        },
+                        amount:true
+                    }
+                },
                 user:{
                     select:{
                         employee_name:true,
                         employee_id:true,
+                    }
+                },
+                branch:{
+                    select:{
+                        branch_name:true
                     }
                 }
             }
@@ -45,12 +64,31 @@ export const getGeneratedSalaries = async ({month,branchId}:{month:string,branch
                 branch_id:branchId
             },
             include:{
-                adjustments:true,
-                components:true,
+                adjustments:{
+                    select:{
+                        amount:true,
+                        description:true,
+                    }
+                },
+                components:{
+                    select:{
+                        salary_component:{
+                            select:{
+                                name:true,
+                            }
+                        },
+                        amount:true
+                    }
+                },
                 user:{
                     select:{
                         employee_name:true,
                         employee_id:true,
+                    }
+                },
+                branch:{
+                    select:{
+                        branch_name:true
                     }
                 }
             }
@@ -63,3 +101,35 @@ export const getGeneratedSalaries = async ({month,branchId}:{month:string,branch
     const response = await getPrismaClient(session.user.tenantId as tenantId).salaryHistory.findMany(condition)
     return response;
 }
+
+export type GeneratedSalary = Prisma.SalaryHistoryGetPayload<{
+    include: {
+      adjustments: {
+        select: {
+          amount: true;
+          description: true;
+        };
+      };
+      components: {
+        select: {
+          salary_component: {
+            select: {
+              name: true;
+            };
+          };
+          amount: true;
+        };
+      };
+      user: {
+        select: {
+          employee_name: true;
+          employee_id: true;
+        };
+      };
+      branch: {
+        select: {
+          branch_name: true;
+        };
+      };
+    };
+  }>;  

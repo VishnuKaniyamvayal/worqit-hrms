@@ -1,4 +1,6 @@
-import { getGeneratedSalaries } from '@/actions/salary/getGenerated';
+import { GeneratedSalary, getGeneratedSalaries } from '@/actions/salary/getGenerated';
+import { payrollAdjustmentTable } from '@/app/_datatables/payrollAdjustmentView';
+import DataTable from '@/components/DataTable';
 import { authOptions } from '@/utils/authOptions';
 import { isConvertibleToNumber } from '@/utils/numbers';
 import { UserType } from '@prisma/client';
@@ -24,14 +26,13 @@ const page = async({params}:{params:{params: string[]}}) => {
     if(user?.user.role == UserType.MANAGER){
         branchId = user.user.branchId || ''
     }
-    const salaryhistory = await getGeneratedSalaries({
+    const salaryhistory= await getGeneratedSalaries({
         month,
         branchId
     })
-    console.log(salaryhistory);
     return (
     <div>
-
+        <DataTable columns={payrollAdjustmentTable} data={salaryhistory as GeneratedSalary[]}/>
     </div>
   )
 }
