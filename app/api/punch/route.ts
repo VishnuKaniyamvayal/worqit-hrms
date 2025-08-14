@@ -8,6 +8,7 @@ import { PrismaClient } from "@prisma/client";
 export async function POST(request: NextRequest) {
     try {
         // Parse the JSON body from the incoming request
+        //eslint-disable-next-line
         const { punches, branchId, tenantId }: { punches: any[], branchId: string, tenantId: TenantIdType } = await request.json();
 
         // 1. Basic validation of the request body
