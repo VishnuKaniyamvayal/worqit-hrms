@@ -9,7 +9,16 @@ export async function POST(request: NextRequest) {
     try {
         // Parse the JSON body from the incoming request
         //eslint-disable-next-line
-        const { punches, branchId, tenantId }: { punches: any[], branchId: string, tenantId: TenantIdType } = await request.json();
+        let body: any;
+
+        try {
+            body = await request.json(); // Attempt to parse JSON
+        } catch (err) {
+            // JSON parsing failed (empty or invalid)
+            return NextResponse.json({ message: 'Invalid or empty JSON body' }, { status: 400 });
+        }
+        //eslint-disable-next-line
+        const { punches, branchId, tenantId }: { punches: any[], branchId: string, tenantId: TenantIdType } = body;
 
         // 1. Basic validation of the request body
         if (!punches || !Array.isArray(punches) || !branchId || !tenantId) {
