@@ -46,7 +46,7 @@ export function getPrismaClient(tenantId: tenantId) {
             }
 
             // Disconnect the oldest connection
-            if (oldestId) {
+            if (oldestId && prismaClients[oldestId]) {
                 prismaClients[oldestId].client.$disconnect();
                 delete prismaClients[oldestId];
             }
