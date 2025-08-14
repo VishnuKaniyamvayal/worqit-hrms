@@ -21,10 +21,10 @@ setInterval(() => {
 
     for (const id of tenantIds) {
         const clientData = prismaClients[id];
-        if (now - clientData.lastUsed > CONNECTION_TIMEOUT && prismaClients[id]) {
+        if (now - clientData.lastUsed > CONNECTION_TIMEOUT) {
             // Disconnect if connection is idle for too long
+            if (!prismaClients[id]) continue;
             clientData.client.$disconnect();
-            // @ts-ignore
             delete prismaClients[id];
         }
     }
@@ -47,9 +47,8 @@ export function getPrismaClient(tenantId: tenantId) {
             }
 
             // Disconnect the oldest connection
-            if (oldestId && prismaClients[oldestId]) {
+            if (oldestId) {
                 prismaClients[oldestId].client.$disconnect();
-                // @ts-ignore
                 delete prismaClients[oldestId];
             }
         }
