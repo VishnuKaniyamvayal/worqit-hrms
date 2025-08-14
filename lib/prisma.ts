@@ -24,7 +24,7 @@ setInterval(() => {
         if (now - clientData.lastUsed > CONNECTION_TIMEOUT && prismaClients[id]) {
             // Disconnect if connection is idle for too long
             clientData.client.$disconnect();
-            //eslint-disable-next-line
+            // @ts-ignore
             delete prismaClients[id];
         }
     }
@@ -49,7 +49,7 @@ export function getPrismaClient(tenantId: tenantId) {
             // Disconnect the oldest connection
             if (oldestId && prismaClients[oldestId]) {
                 prismaClients[oldestId].client.$disconnect();
-                //eslint-disable-next-line
+                // @ts-ignore
                 delete prismaClients[oldestId];
             }
         }
