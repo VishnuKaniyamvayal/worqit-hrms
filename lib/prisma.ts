@@ -21,7 +21,7 @@ setInterval(() => {
 
     for (const id of tenantIds) {
         const clientData = prismaClients[id];
-        if (now - clientData.lastUsed > CONNECTION_TIMEOUT) {
+        if (now - clientData.lastUsed > CONNECTION_TIMEOUT && prismaClients[id]) {
             // Disconnect if connection is idle for too long
             clientData.client.$disconnect();
             delete prismaClients[id];
