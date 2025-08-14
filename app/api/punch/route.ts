@@ -13,6 +13,7 @@ export async function POST(request: NextRequest) {
 
         try {
             body = await request.json(); // Attempt to parse JSON
+            //eslint-disable-next-line
         } catch (err) {
             // JSON parsing failed (empty or invalid)
             return NextResponse.json({ message: 'Invalid or empty JSON body' }, { status: 400 });
