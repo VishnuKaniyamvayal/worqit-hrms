@@ -25,7 +25,8 @@ setInterval(() => {
             // Disconnect if connection is idle for too long
             if (!prismaClients[id]) continue;
             clientData.client.$disconnect();
-            delete prismaClients[id];
+            //eslint-disable-next-line
+            delete (prismaClients as any)[id];
         }
     }
 }, 60 * 3000); // Check every 3 minute
