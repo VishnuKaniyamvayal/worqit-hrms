@@ -50,7 +50,8 @@ export function getPrismaClient(tenantId: tenantId) {
             // Disconnect the oldest connection
             if (oldestId) {
                 prismaClients[oldestId].client.$disconnect();
-                delete prismaClients[oldestId];
+                //eslint-disable-next-line
+                delete (prismaClients as any)[oldestId];
             }
         }
 
