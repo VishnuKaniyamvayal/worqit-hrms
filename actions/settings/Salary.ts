@@ -47,6 +47,8 @@ export const getAllSalaryComponents = async () => {
             type: item.type,
             formula: item.formula,
             defaultValue: item.defaultValue?.toString() || "",
+            created_at: new Date(),
+            updated_at: null,
         })
     })
 
@@ -93,7 +95,9 @@ export const createSalaryComponent = async (form: z.infer<typeof salaryComponent
         short_name: data.short_name,
         type: data.type,
         formula: data.formula ?? null,
-        defaultValue: data.default_value !== undefined ? new Decimal(data.default_value) : null
+        defaultValue: data.default_value !== undefined ? new Decimal(data.default_value) : null,
+        created_at: new Date(),
+        updated_at: null,
     })
 
     // detect if there is a cycle in formulas
