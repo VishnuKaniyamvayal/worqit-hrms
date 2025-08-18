@@ -10,6 +10,8 @@ import { Decimal } from "@prisma/client/runtime/library"
 import { getServerSession } from "next-auth"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
+import { randomUUID } from "crypto"
+
 
 export type serializedSalaryComponents = DecimalToString<SalaryComponents>
 
@@ -90,7 +92,7 @@ export const createSalaryComponent = async (form: z.infer<typeof salaryComponent
     })
 
     allComponents.push({
-        id: "poiuytrewasdfghjkloiuytrewASDFGHYU123",
+        id: randomUUID(),
         name: data.name,
         short_name: data.short_name,
         type: data.type,
