@@ -101,6 +101,7 @@ model User {
   is_active              Boolean               @default(false)
   date_of_resign         DateTime?
   created_at             DateTime?             @default(now())
+  updated_at             DateTime?             @updatedAt
   punches                Punch[]
   attendance             Attendance[]
   user_shift_assignments UserShiftAssignment[]
@@ -134,6 +135,7 @@ model Identity {
   aadhaar_image  String
   users          User?
   created_at     DateTime? @default(now())
+  updated_at     DateTime? @updatedAt
 
   @@map("indentities")
 }
@@ -150,7 +152,7 @@ model Address {
   emergency_phone String?
   users           User?
   created_at      DateTime? @default(now())
-
+  updated_at      DateTime? @updatedAt
   @@map("addresses")
 }
 
@@ -163,7 +165,7 @@ model BankDetail {
   branch              String
   users               User?
   created_at          DateTime? @default(now())
-
+  updated_at          DateTime? @updatedAt
   @@map("bank_details")
 }
 
@@ -175,9 +177,9 @@ model Shift {
   branch_id        String?
   branch           Branch?               @relation(fields: [branch_id], references: [id])
   created_at       DateTime?             @default(now())
+  updated_at       DateTime?             @updatedAt
   user_assignments UserShiftAssignment[]
   Attendance       Attendance[]
-
   @@map("shifts")
 }
 
@@ -189,6 +191,7 @@ model Branch {
   Shift          Shift[]
   Punch          Punch[]
   created_at     DateTime?       @default(now())
+  updated_at     DateTime?       @updatedAt
   attendance     Attendance[]
   WorkCalendar   WorkCalendar[]
   LeaveRequest   LeaveRequest[]
@@ -210,6 +213,7 @@ model Punch {
   punch_type String? // "IN" or "OUT"
   device_id  String? // For tracking which device was used for punching
   created_at DateTime @default(now())
+  updated_at DateTime? @updatedAt
 
   @@index([user_id, punch_time]) // For faster queries when retrieving user punches
   @@index([branch_id, punch_time]) // For branch-specific queries
@@ -236,7 +240,7 @@ model Attendance {
   approved_by    String?
   approved_at    DateTime?
   created_at     DateTime         @default(now())
-  updated_at     DateTime         @updatedAt
+  updated_at     DateTime?         @updatedAt
 
   @@unique([date, user_id]) // One attendance record per user per day
   @@index([user_id, date])
@@ -267,7 +271,7 @@ model LeaveRequest {
   is_approved Boolean
   comments    String?
   created_at  DateTime @default(now())
-  updated_at  DateTime @updatedAt
+  updated_at  DateTime? @updatedAt
 
   @@map("leave_request")
 }
@@ -281,7 +285,7 @@ model UserShiftAssignment {
   effective_from DateTime
   effective_to   DateTime? // Null means indefinitely
   created_at     DateTime  @default(now())
-  updated_at     DateTime  @updatedAt
+  updated_at     DateTime?  @updatedAt
 
   @@index([user_id, effective_from, effective_to])
   @@map("user_shift_assignments")
@@ -295,7 +299,7 @@ model WorkCalendar {
   branch_id      String // Null means applies to all branches
   branch         Branch   @relation(fields: [branch_id], references: [id])
   created_at     DateTime @default(now())
-  updated_at     DateTime @updatedAt
+  updated_at     DateTime? @updatedAt
 
   @@unique([date, branch_id])
   @@map("work_calendar")
@@ -314,7 +318,7 @@ model BranchSettings {
   leave_request_order_emergency Json
 
   created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  updated_at DateTime? @updatedAt
 
   @@unique([branch_id]) // One settings per branch
   @@map("branch_settings")
@@ -328,6 +332,8 @@ model SalaryComponents {
   type                Boolean // True => addition False => Deduction
   formula             String?
   defaultValue        Decimal? // if default value. it is editable currently not considered
+  created_at          DateTime              @default(now())
+  updated_at          DateTime?             @updatedAt
   UserSalaryComponent UserSalaryComponent[]
   SalaryHistoryComponents SalaryHistoryComponent[]
   @@map("salary_components")
@@ -344,6 +350,9 @@ model UserBaseSalary {
   effective_from DateTime
   effective_to   DateTime? // NULL means current base salary
 
+  created_at     DateTime     @default(now())
+  updated_at     DateTime?    @updatedAt
+
   @@map("user_base_salary")
 }
 
@@ -357,6 +366,9 @@ model UserSalaryComponent {
   isFormula           Boolean          @default(false)
   effective_from      DateTime
   effective_to        DateTime? // if null then its the current
+
+  created_at          DateTime          @default(now())
+  updated_at          DateTime?         @updatedAt
   @@map("user_salary_component")
 }
 
@@ -396,7 +408,7 @@ model SalaryHistory {
 
 
   created_at         DateTime             @default(now())
-  updated_at         DateTime             @updatedAt
+  updated_at         DateTime?             @updatedAt
 
   @@index([user_id, period_start, period_end])
   @@unique([user_id, month, year]) // one user should have only one month year
@@ -415,7 +427,7 @@ model SalaryHistoryComponent {
   amount                Decimal
 
   created_at            DateTime         @default(now())
-
+  updated_at            DateTime?        @updatedAt
   @@index([salary_history_id])
   @@map("salary_history_components")
 }
@@ -434,7 +446,7 @@ model SalaryAdjustment {
   category          AdjustmentCategory? @relation(fields: [category_id], references: [id])
 
   created_at        DateTime       @default(now())
-  updated_at        DateTime       @updatedAt
+  updated_at        DateTime?       @updatedAt
 
   created_by_id     String
 
@@ -446,10 +458,12 @@ model SalaryAdjustment {
 model AdjustmentCategory {
   id               String   @id @default(uuid())
   name             String   @unique // e.g., "Diwali Bonus", "Sales Incentive", "Salary Advance"
-  type             AdjustmentType // ADDITION or DEDUCTION
   
+  created_at       DateTime    @default(now())
+  updated_at       DateTime?   @updatedAt
+  
+  type             AdjustmentType // ADDITION or DEDUCTION
   // This will link to all the adjustments of this category
   adjustments      SalaryAdjustment[]
-  
   @@map("adjustment_categories")
 }
