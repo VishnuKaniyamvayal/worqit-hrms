@@ -138,13 +138,21 @@ export function ShiftChangeForm({ shifts, userId, createMode = false, shiftAssin
                         </FormItem>
                     )}
                 />
-                <AlertDialogCancel className="mr-5">Cancel</AlertDialogCancel>
+                {
+                    createMode ?
+                    <Button
+                        type="submit" disabled={(isValid && !createMode) || createMutation.isPending || changeMutation.isPending}>
+                        {!createMode ? "Change" : "Assign"}
+                    </Button>
+                    : <AlertDialogCancel className="mr-5">Cancel</AlertDialogCancel>
                 <AlertDialogAction>
                     <Button
                         type="submit" disabled={(isValid && !createMode) || createMutation.isPending || changeMutation.isPending}>
                         {!createMode ? "Change" : "Assign"}
                     </Button>
                 </AlertDialogAction>
+                }
+                
             </form>
         </Form>
     )
