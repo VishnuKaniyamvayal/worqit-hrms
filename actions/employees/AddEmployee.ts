@@ -34,7 +34,28 @@ export async function AddBasicDetails(form: z.infer<typeof basicDetailsSchema>) 
 
     const hashedPassword = String(bcrypt.hashSync(data.password, 10))
 
-    const response = await getPrismaClient(user.user.tenantId as tenantId).user.create({
+    const client = getPrismaClient(user.user.tenantId as tenantId);
+
+    const isEmployeeIdPresent = await client.user.findFirst({
+        where:{
+            employee_id:data.employee_id
+        }
+    })
+    const isEmailPresent = await client.user.findFirst({
+        where:{
+            email:data.email
+        }
+    })
+    if(isEmployeeIdPresent){
+        throw new Error("Employee id already present");
+    }
+    
+    if(isEmailPresent){
+        throw new Error("Email already present");
+    }
+
+
+    const response = await client.user.create({
         data: {
             employee_id: data.employee_id,
             employee_name: data.employee_name,
@@ -86,10 +107,29 @@ export async function UpdateBasicDetails(form: z.infer<typeof basicDetailsSchema
             throw new Error("Not authorized");
         }
     }
+    const client = getPrismaClient(user.user.tenantId as tenantId);
+
+    const isEmployeeIdPresent = await client.user.findFirst({
+        where:{
+            employee_id:data.employee_id
+        }
+    })
+    const isEmailPresent = await client.user.findFirst({
+        where:{
+            email:data.email
+        }
+    })
+    if(isEmployeeIdPresent){
+        throw new Error("Employee id already present");
+    }
+    
+    if(isEmailPresent){
+        throw new Error("Email already present");
+    }
 
     const hashedPassword = String(bcrypt.hashSync(data.password, 10))
 
-    const response = await getPrismaClient(user.user.tenantId as tenantId).user.update({
+    const response = await client.user.update({
         where: {
             id: user_id
         },

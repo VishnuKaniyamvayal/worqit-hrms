@@ -26,8 +26,17 @@ export async function AddBankDetails(form: z.infer<typeof bankDetailsSchema>, us
         throw new Error("Not authorized");
     }
 
-    const response = await getPrismaClient(user.user.tenantId as tenantId).bankDetail.create({ data })
+    const client = getPrismaClient(user.user.tenantId as tenantId);
+    const isAccountNumberPresent = await client.bankDetail.findFirst({
+        where:{
+            account_number:data.account_number
+        }
+    })
+    if(isAccountNumberPresent){
+        throw new Error("Account number already present")
+    }
 
+    const response = await client.bankDetail.create({ data });
 
     if (!response) {
         throw new Error("Something went Wrong");
@@ -35,7 +44,7 @@ export async function AddBankDetails(form: z.infer<typeof bankDetailsSchema>, us
 
 
     // Then update the user with the bank details ID
-    const updatedUser = await getPrismaClient(user.user.tenantId as tenantId).user.update({
+    const updatedUser = client.user.update({
         where: {
             id: user_id
         },
@@ -72,7 +81,17 @@ export async function updateBankDetails(form: z.infer<typeof bankDetailsSchema>,
         throw new Error("Not authorized");
     }
 
-    const response = await getPrismaClient(user.user.tenantId as tenantId).bankDetail.update({
+    const client = getPrismaClient(user.user.tenantId as tenantId);
+    const isAccountNumberPresent = await client.bankDetail.findFirst({
+        where:{
+            account_number:data.account_number
+        }
+    })
+    if(isAccountNumberPresent){
+        throw new Error("Account number already present")
+    }
+
+    const response = await client.bankDetail.update({
         where: {
             id: id
         },

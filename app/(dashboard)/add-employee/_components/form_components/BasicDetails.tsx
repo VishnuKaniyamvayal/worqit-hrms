@@ -161,8 +161,8 @@ const BasicDetails = ({ formState, updateFormState, isProfileView = false, branc
             toast.success("Progress Saved", { id: "basic-details" })
             updateFormState("basic", response, true)
         },
-        onError: () => {
-            toast.success("Something went wrong", { id: "basic-details" })
+        onError: (err) => {
+            toast.success(err.message, { id: "basic-details" })
         }
     })
 
@@ -172,8 +172,8 @@ const BasicDetails = ({ formState, updateFormState, isProfileView = false, branc
             toast.success("Progress Saved", { id: "basic-details-u" })
             updateFormState("basic", response, true)
         },
-        onError: () => {
-            toast.error("Something went wrong", { id: "basic-details-u" })
+        onError: (err) => {
+            toast.error(err.message, { id: "basic-details-u" })
         }
     })
 

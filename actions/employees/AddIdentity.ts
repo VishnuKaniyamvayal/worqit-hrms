@@ -52,9 +52,26 @@ export async function AddIdentity(formData: FormData, user_id: string) {
     if (!response) {
         throw new Error("Something went wrong")
     }
-
+    const client = getPrismaClient(user.user.tenantId as tenantId)
+    
+    const isAadhaarPresent = await client.identity.findFirst({
+        where:{
+            aadhaar_number:formObject.aadhaar_number as string
+        }
+    })
+    if(isAadhaarPresent){
+        throw new Error("Aadhaar number already present")
+    }
+    const isPanPresent = await client.identity.findFirst({
+        where:{
+            aadhaar_number:formObject.pan_number as string
+        }
+    })
+    if(isPanPresent){
+        throw new Error("PAN number already present")
+    }
     // update the user
-    const updated_user = await getPrismaClient(user.user.tenantId as tenantId).user.update({
+    const updated_user = await client.user.update({
         where: {
             id: user_id
         },
@@ -104,7 +121,26 @@ export async function updateIdentity(formData: FormData, id: string) {
     // const panImageUrl = await uploadFile(data.pan_image);
     // const aadhaarImageUrl = await uploadFile(data.aadhar_image);
 
-    const response = await getPrismaClient(user?.user.tenantId as tenantId).identity.update({
+    const client = getPrismaClient(user.user.tenantId as tenantId)
+    
+    const isAadhaarPresent = await client.identity.findFirst({
+        where:{
+            aadhaar_number:formObject.aadhaar_number as string
+        }
+    })
+    if(isAadhaarPresent){
+        throw new Error("Aadhaar number already present")
+    }
+    const isPanPresent = await client.identity.findFirst({
+        where:{
+            aadhaar_number:formObject.pan_number as string
+        }
+    })
+    if(isPanPresent){
+        throw new Error("PAN number already present")
+    }
+
+    const response = await client.identity.update({
         where: {
             id: id
         },
