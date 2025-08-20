@@ -1,4 +1,4 @@
-import { getShiftsByBranchId } from "@/actions/settings/Shifts";
+"use client"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -15,9 +15,9 @@ import { Button } from "@/components/ui/button";
 import { MailWarning } from "lucide-react";
 import { ShiftChangeForm } from "./ShiftChangeForm";
 import { ReactNode } from "react";
+import { Shift } from "@prisma/client";
 
-export async function ShiftChangeDialog({ userId }: { userId: string }) {
-  const shifts = await getShiftsByBranchId(userId);
+export async function ShiftChangeDialog({ userId,shifts }: { userId: string,shifts:Shift[] }) {
 
   return (
     <AlertDialog>
