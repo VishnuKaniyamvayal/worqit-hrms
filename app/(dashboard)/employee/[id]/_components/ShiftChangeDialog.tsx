@@ -17,7 +17,7 @@ import { ShiftChangeForm } from "./ShiftChangeForm";
 import { ReactNode } from "react";
 import { Shift } from "@prisma/client";
 
-export async function ShiftChangeDialog({ userId,shifts }: { userId: string,shifts:Shift[] }) {
+export function ShiftChangeDialog({ userId,shifts }: { userId: string,shifts:Shift[] }) {
 
   return (
     <AlertDialog>
