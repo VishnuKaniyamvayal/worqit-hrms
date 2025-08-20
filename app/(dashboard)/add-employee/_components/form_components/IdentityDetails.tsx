@@ -94,6 +94,17 @@ const IdentityDetails = ({ formState, updateFormState, isProfileView = false }: 
                 formData.append('aadhaar_image', data.form.aadhaar_image[0]);
             }
             return updateIdentity(formData, data.id)
+        },
+        onSuccess: (response) => {
+            if ("error" in response) {
+                toast.error(response.error, { id: "basic-details" });
+                return;
+            }
+            toast.success("Progress Saved", { id: "iden-details" })
+            updateFormState("identity", response, true)
+        },
+        onError: () => {
+            toast.success("Something went wrong", { id: "iden-details" })
         }
     })
 
@@ -116,6 +127,10 @@ const IdentityDetails = ({ formState, updateFormState, isProfileView = false }: 
             return AddIdentity(formData, data.user_id)
         },
         onSuccess: (response) => {
+            if ("error" in response) {
+                toast.error(response.error, { id: "basic-details" });
+                return;
+            }
             toast.success("Progress Saved", { id: "iden-details" })
             updateFormState("identity", response, true)
         },

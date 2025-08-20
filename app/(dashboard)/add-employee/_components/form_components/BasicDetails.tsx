@@ -158,22 +158,32 @@ const BasicDetails = ({ formState, updateFormState, isProfileView = false, branc
     const saveMutation = useMutation({
         mutationFn: AddBasicDetails,
         onSuccess: (response) => {
+            if ("error" in response) {
+                toast.error(response.error, { id: "basic-details" });
+                return;
+            }
             toast.success("Progress Saved", { id: "basic-details" })
             updateFormState("basic", response, true)
         },
-        onError: (err) => {
-            toast.success(err.message, { id: "basic-details" })
+        onError: () => {
+            toast.success("something went wrong", { id: "basic-details" })
         }
     })
 
     const updateMutation = useMutation({
         mutationFn: (data: { form: z.infer<typeof basicDetailsSchema>, user_id: string }) => UpdateBasicDetails(data.form, data.user_id),
         onSuccess: (response) => {
+            if ("error" in response) {
+                toast.error(response.error, { id: "basic-details" });
+                return;
+            }
+            toast.success("Progress Saved", { id: "basic-details" })
+            updateFormState("basic", response, true)
             toast.success("Progress Saved", { id: "basic-details-u" })
             updateFormState("basic", response, true)
         },
-        onError: (err) => {
-            toast.error(err.message, { id: "basic-details-u" })
+        onError: () => {
+            toast.error("Something went wrong", { id: "basic-details-u" })
         }
     })
 

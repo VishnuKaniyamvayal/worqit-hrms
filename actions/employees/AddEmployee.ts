@@ -46,14 +46,13 @@ export async function AddBasicDetails(form: z.infer<typeof basicDetailsSchema>) 
             email:data.email
         }
     })
-    if(isEmployeeIdPresent){
-        throw new Error("Employee id already present");
+    if (isEmployeeIdPresent) {
+        return { error: "Employee ID already exists" };
     }
     
-    if(isEmailPresent){
-        throw new Error("Email already present");
+    if (isEmailPresent) {
+        return { error: "Email already exists" };
     }
-
 
     const response = await client.user.create({
         data: {
@@ -119,12 +118,12 @@ export async function UpdateBasicDetails(form: z.infer<typeof basicDetailsSchema
             email:data.email
         }
     })
-    if(isEmployeeIdPresent){
-        throw new Error("Employee id already present");
+    if (isEmployeeIdPresent) {
+        return { error: "Employee ID already exists" };
     }
     
-    if(isEmailPresent){
-        throw new Error("Email already present");
+    if (isEmailPresent) {
+        return { error: "Email already exists" };
     }
 
     const hashedPassword = String(bcrypt.hashSync(data.password, 10))

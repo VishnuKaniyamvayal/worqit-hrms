@@ -73,11 +73,15 @@ const BankDetails = ({ formState, updateFormState, isProfileView = false }: { fo
             id: string
         }) => updateBankDetails(data.form, data.id),
         onSuccess: (response) => {
+            if ("error" in response) {
+                toast.error(response.error, { id: "basic-details" });
+                return;
+            }
             toast.success("Progress Saved", { id: "bank-details-u" })
             updateFormState("bank", response, true)
         },
-        onError: (err) => {
-            toast.error(err.message, { id: "bank-details-u" })
+        onError: () => {
+            toast.error("Something went wrong", { id: "bank-details-u" })
         }
     })
 
@@ -87,11 +91,15 @@ const BankDetails = ({ formState, updateFormState, isProfileView = false }: { fo
             user_id: string
         }) => AddBankDetails(data.form, data.user_id),
         onSuccess: (response) => {
+            if ("error" in response) {
+                toast.error(response.error, { id: "basic-details" });
+                return;
+            }
             toast.success("Progress Saved", { id: "bank-details" })
             updateFormState("bank", response, true)
         },
-        onError: (err) => {
-            toast.error(err.message, { id: "bank-details" })
+        onError: () => {
+            toast.error("Something Went Wrong", { id: "bank-details" })
         }
     })
 

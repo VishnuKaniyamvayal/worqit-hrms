@@ -33,7 +33,7 @@ export async function AddBankDetails(form: z.infer<typeof bankDetailsSchema>, us
         }
     })
     if(isAccountNumberPresent){
-        throw new Error("Account number already present")
+        return {error:"Account number already present"}
     }
 
     const response = await client.bankDetail.create({ data });
@@ -88,7 +88,7 @@ export async function updateBankDetails(form: z.infer<typeof bankDetailsSchema>,
         }
     })
     if(isAccountNumberPresent){
-        throw new Error("Account number already present")
+        return {error:"Account number already present"}
     }
 
     const response = await client.bankDetail.update({

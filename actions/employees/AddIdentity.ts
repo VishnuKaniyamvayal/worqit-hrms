@@ -60,7 +60,7 @@ export async function AddIdentity(formData: FormData, user_id: string) {
         }
     })
     if(isAadhaarPresent){
-        throw new Error("Aadhaar number already present")
+        return {error:"Aadhaar number already present"}
     }
     const isPanPresent = await client.identity.findFirst({
         where:{
@@ -68,7 +68,7 @@ export async function AddIdentity(formData: FormData, user_id: string) {
         }
     })
     if(isPanPresent){
-        throw new Error("PAN number already present")
+        return {error:"PAN number already present"}
     }
     // update the user
     const updated_user = await client.user.update({
@@ -129,7 +129,7 @@ export async function updateIdentity(formData: FormData, id: string) {
         }
     })
     if(isAadhaarPresent){
-        throw new Error("Aadhaar number already present")
+        return {error:"Aadhaar number already present"}
     }
     const isPanPresent = await client.identity.findFirst({
         where:{
@@ -137,7 +137,7 @@ export async function updateIdentity(formData: FormData, id: string) {
         }
     })
     if(isPanPresent){
-        throw new Error("PAN number already present")
+       return {error:"PAN number already present"}
     }
 
     const response = await client.identity.update({
