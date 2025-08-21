@@ -74,7 +74,7 @@ const BankDetails = ({ formState, updateFormState, isProfileView = false }: { fo
         }) => updateBankDetails(data.form, data.id),
         onSuccess: (response) => {
             if ("error" in response) {
-                toast.error(response.error, { id: "basic-details" });
+                toast.error(response.error, { id: "bank-details" });
                 return;
             }
             toast.success("Progress Saved", { id: "bank-details-u" })
@@ -92,7 +92,7 @@ const BankDetails = ({ formState, updateFormState, isProfileView = false }: { fo
         }) => AddBankDetails(data.form, data.user_id),
         onSuccess: (response) => {
             if ("error" in response) {
-                toast.error(response.error, { id: "basic-details" });
+                toast.error(response.error, { id: "bank-details" });
                 return;
             }
             toast.success("Progress Saved", { id: "bank-details" })

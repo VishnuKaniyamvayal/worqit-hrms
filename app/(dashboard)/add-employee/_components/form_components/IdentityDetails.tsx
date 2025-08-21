@@ -97,7 +97,7 @@ const IdentityDetails = ({ formState, updateFormState, isProfileView = false }: 
         },
         onSuccess: (response) => {
             if ("error" in response) {
-                toast.error(response.error, { id: "basic-details" });
+                toast.error(response.error, { id: "iden-details" });
                 return;
             }
             toast.success("Progress Saved", { id: "iden-details" })
@@ -128,7 +128,7 @@ const IdentityDetails = ({ formState, updateFormState, isProfileView = false }: 
         },
         onSuccess: (response) => {
             if ("error" in response) {
-                toast.error(response.error, { id: "basic-details" });
+                toast.error(response.error, { id: "iden-details" });
                 return;
             }
             toast.success("Progress Saved", { id: "iden-details" })
