@@ -9,9 +9,9 @@ export async function createPunch(user_d: string, punch_time: Date, punch_time_s
     const session = await getServerSession(authOptions)
 
     const [hour, minutes, seconds] = punch_time_string.split(":")
-
     const [user_id, emp_id, branch_id] = user_d.split("-")
-
+    console.log(user_d)
+    console.log(user_id, emp_id, branch_id)
     punch_time.setHours(parseInt(hour))
     punch_time.setMinutes(parseInt(minutes))
     punch_time.setSeconds(parseInt(seconds))
@@ -19,7 +19,7 @@ export async function createPunch(user_d: string, punch_time: Date, punch_time_s
 
     // Manually shift to UTC
     const utcPunchTime = new Date(punch_time.getTime() - punch_time.getTimezoneOffset() * 60000);
-
+    
     const punch = await getPrismaClient(session?.user.tenantId as tenantId).punch.create({
         data: {
             branch_id: branch_id,

@@ -55,7 +55,7 @@ const BankDetails = ({ formState, updateFormState, isProfileView = false }: { fo
     })
 
     const onSubmit = (values: z.infer<typeof bankDetailsSchema>) => {
-        toast.loading("Saving...", { id: "basic-details" });
+        toast.loading("Saving...", { id: "bank-details" });
         if (formState?.["bank"]?.id) {
             updateMutation.mutate({ form: values, id: formState["bank"].id })
         }
@@ -77,11 +77,11 @@ const BankDetails = ({ formState, updateFormState, isProfileView = false }: { fo
                 toast.error(response.error, { id: "bank-details" });
                 return;
             }
-            toast.success("Progress Saved", { id: "bank-details-u" })
+            toast.success("Progress Saved", { id: "bank-details" })
             updateFormState("bank", response, true)
         },
         onError: () => {
-            toast.error("Something went wrong", { id: "bank-details-u" })
+            toast.error("Something went wrong", { id: "bank-details" })
         }
     })
 
