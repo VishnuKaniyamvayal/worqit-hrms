@@ -123,15 +123,6 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
     }
     console.log("DATA LOADED TO MEMORY")
 
-    console.log("USER DETAILS MAP-----------------------")
-    console.log(userDetailsMap)
-    console.log("Processing Date:", processingDate.toISOString());
-    console.log("Day (Local):", processingDate.getDay());
-    console.log("Day (UTC):", processingDate.getUTCDay());
-    const localDate = toZonedTime(processingDate, timeZone);
-    console.log(localDate.getDate());
-    console.log("USER DETAILS MAP-----------------------")
-
     // calculate the shift start and end time
     const shiftStartTime = new Date(processingDate)
     const shiftEndTime = new Date(processingDate)
