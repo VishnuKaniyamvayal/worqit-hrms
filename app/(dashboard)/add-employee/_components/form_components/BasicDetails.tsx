@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { basicDetailsSchema } from '@/schema/AddEmployee'
-import { Branch, Designation, UserType } from '@prisma/client'
+import { Branch, Designation, UserType, Weeks } from '@prisma/client'
 import { Button } from "@/components/ui/button"
 import {
     Form
@@ -76,6 +76,44 @@ const BasicDetails = ({ formState, updateFormState, isProfileView = false, branc
             placeholder: "Select",
             render: <Input type="file" about='select' disabled={allDisabled} />
         },
+        {
+            name: "week_off",
+            label: "Week off Day",
+            placeholder: "Select Week",
+            render: <SelectComponent
+                disabled={allDisabled}
+                items={[
+                    {
+                        name:"Sunday",
+                        value:Weeks.SUNDAY
+                    },
+                    {
+                        name:"Monday",
+                        value:Weeks.MONDAY
+                    },
+                    {
+                        name:"Tuesday",
+                        value:Weeks.TUESDAY
+                    },
+                    {
+                        name:"Wednesday",
+                        value:Weeks.WEDNESDAY
+                    },
+                    {
+                        name:"Thursday",
+                        value:Weeks.THURSDAY
+                    },
+                    {
+                        name:"Friday",
+                        value:Weeks.FRIDAY
+                    },
+                    {
+                        name:"Saturday",
+                        value:Weeks.SATURDAY
+                    },
+                ]}
+            />
+        }
     ]
 
     if (!isProfileView && user?.user.role == UserType.ADMIN) {
@@ -122,7 +160,6 @@ const BasicDetails = ({ formState, updateFormState, isProfileView = false, branc
             },
         )
     }
-
     const form = useForm<z.infer<typeof basicDetailsSchema>>({
         resolver: zodResolver(basicDetailsSchema),
         defaultValues: {
@@ -135,6 +172,7 @@ const BasicDetails = ({ formState, updateFormState, isProfileView = false, branc
             password: "123456789",
             confirm_password: "123456789",
             profile: formState["basic"]?.profile || "",
+            week_off: formState["basic"]?.week_off ?? Weeks.SUNDAY,
             dob: new Date(),
             date_of_joining: new Date(),
             branch_id: "",
@@ -178,8 +216,6 @@ const BasicDetails = ({ formState, updateFormState, isProfileView = false, branc
                 return;
             }
             toast.success("Progress Saved", { id: "basic-details" })
-            updateFormState("basic", response, true)
-            toast.success("Progress Saved", { id: "basic-details-u" })
             updateFormState("basic", response, true)
         },
         onError: () => {

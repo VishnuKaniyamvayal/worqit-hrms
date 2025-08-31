@@ -84,7 +84,12 @@ export async function updateBankDetails(form: z.infer<typeof bankDetailsSchema>,
     const client = getPrismaClient(user.user.tenantId as tenantId);
     const isAccountNumberPresent = await client.bankDetail.findFirst({
         where:{
-            account_number:data.account_number
+            account_number:data.account_number,
+            NOT: {
+            users: {
+                id:id
+            },
+            },
         }
     })
     if(isAccountNumberPresent){

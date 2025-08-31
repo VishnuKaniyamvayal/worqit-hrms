@@ -66,6 +66,7 @@ export async function AddBasicDetails(form: z.infer<typeof basicDetailsSchema>) 
             dob: data.dob,
             branch_id: data.branch_id,
             date_of_joining: data.date_of_joining,
+            week_off:data.week_off,
             password: hashedPassword,
         }
     })
@@ -110,12 +111,18 @@ export async function UpdateBasicDetails(form: z.infer<typeof basicDetailsSchema
 
     const isEmployeeIdPresent = await client.user.findFirst({
         where:{
-            employee_id:data.employee_id
+            employee_id: data.employee_id,
+        NOT: {
+            id: user_id,
+        },
         }
     })
     const isEmailPresent = await client.user.findFirst({
         where:{
-            email:data.email
+            email: data.email,
+        NOT: {
+            id: user_id,
+        },
         }
     })
     if (isEmployeeIdPresent) {
@@ -139,6 +146,7 @@ export async function UpdateBasicDetails(form: z.infer<typeof basicDetailsSchema
             user_type: data.user_type,
             mobile_number: data.mobile_number,
             blood_group: data.blood_group,
+            week_off:data.week_off,
             email: data.email,
             dob: data.dob,
             date_of_joining: data.date_of_joining,

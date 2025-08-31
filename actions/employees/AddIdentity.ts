@@ -125,7 +125,12 @@ export async function updateIdentity(formData: FormData, id: string) {
     
     const isAadhaarPresent = await client.identity.findFirst({
         where:{
-            aadhaar_number:formObject.aadhaar_number as string
+            aadhaar_number:formObject.aadhaar_number as string,
+            NOT: {
+            users:{
+                id:id
+            },
+            },
         }
     })
     if(isAadhaarPresent){

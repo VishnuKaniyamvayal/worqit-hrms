@@ -5,7 +5,7 @@ declare global {
         [index: number]: File;
     }
 }
-import { UserType } from "@prisma/client"
+import { UserType, Weeks } from "@prisma/client"
 import { z } from "zod"
 
 export const basicDetailsSchema = z.object({
@@ -22,6 +22,7 @@ export const basicDetailsSchema = z.object({
     date_of_joining: z.date(),
     branch_id: z.string(),
     designation_id: z.string(),
+    week_off:z.nativeEnum(Weeks)
     // branch details tab
     // identity_id:z.string(),
     // address_id:z.string(),
