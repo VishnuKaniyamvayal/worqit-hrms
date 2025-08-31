@@ -1,6 +1,10 @@
 import { tenant } from "@/lib/tenants";
 import { getHoursBetweenStrings } from "@/utils/getHoursBetween";
 import { Attendance, AttendanceStatus, LeaveRequestStatus, PrismaClient, Shift, Weeks, } from "@prisma/client";
+import { toZonedTime } from "date-fns-tz"
+
+// TODO: Need to Change as per the branch
+const timeZone = "Asia/Kolkata" // or per branch
 
 interface punchSelect {
     id: string
@@ -124,6 +128,8 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
     console.log("Processing Date:", processingDate.toISOString());
     console.log("Day (Local):", processingDate.getDay());
     console.log("Day (UTC):", processingDate.getUTCDay());
+    const localDate = toZonedTime(processingDate, timeZone);
+    console.log(localDate.getDate());
     console.log("USER DETAILS MAP-----------------------")
 
     // calculate the shift start and end time
@@ -265,13 +271,14 @@ function getAttendanceStatus(shift: Shift, punchIn: Date | null,
     hasApprovedLeave: [boolean, boolean] = [false, false],
     hasReportedLeave: [boolean, boolean] = [false, false]
 ) {
+    const localDate = toZonedTime(processingDate, timeZone)
     const WORK_HOUR_GRACE = 1
     const WorkHours = calculateWorkHours(punchIn, punchOut)
     const shiftHours = getHoursBetweenStrings(shift.shift_start, shift.shift_end)
     // if there is no punch
     if (!punchIn && !punchOut) {
         // check if it is weekoff
-        if (weekOff == WeekNumMap[processingDate.getUTCDay()]) {
+        if (weekOff == WeekNumMap[localDate.getDay()]) {
             return AttendanceStatus.WEEK_OFF
         }
         // check if it is holiday
