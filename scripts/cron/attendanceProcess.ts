@@ -57,12 +57,13 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
 
 
     // get approved leave dates from the workCalendar
-    const WorkLeaves = new Set<String>()
+    const WorkLeaves = new Set<string>()
 
     const LeaveCalendar = await prismaClient.workCalendar.findMany({
         where: {
             is_working_day: false,
-            date: getUTCTime(processingDate)
+            // date: getUTCTime(processingDate)
+            date: processingDate
         }
     })
 
@@ -81,10 +82,12 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
         where: {
             status: LeaveRequestStatus.APPROVED,
             from_date: {
-                lte: getUTCTime(processingDate),
+                // lte: getUTCTime(processingDate),
+                lte: processingDate,
             },
             to_date: {
-                gte: getUTCTime(processingDate)
+                // gte: getUTCTime(processingDate)
+                gte: processingDate
             }
         }
     })
@@ -114,14 +117,14 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
             branch_id: shift.branch_id
         }
     })
-    for (let user of allUsers) {
+    for (const user of allUsers) {
         userDetailsMap.set(user.id, user.week_off)
     }
     console.log("DATA LOADED TO MEMORY")
 
     // calculate the shift start and end time
-    let shiftStartTime = new Date(processingDate)
-    let shiftEndTime = new Date(processingDate)
+    const shiftStartTime = new Date(processingDate)
+    const shiftEndTime = new Date(processingDate)
 
     // if the shift span across one day
     if (isOvernightShift(shift.shift_start, shift.shift_end)) {
@@ -138,15 +141,15 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
     const endTime = new Date(shiftEndTime.getTime() + graceHours * 60 * 60 * 1000)
 
     // convert to utc time to avoid timezone issues
-    const utcStartTime = new Date(startTime.getTime() - startTime.getTimezoneOffset() * 60000);
-    const utcEndTime = new Date(endTime.getTime() - endTime.getTimezoneOffset() * 60000);
+    // const utcStartTime = getUTCTime(startTime);
+    // const utcEndTime = getUTCTime(endTime);
 
     const allPunches = await prismaClient.punch.findMany({
         where: {
             branch_id: shift.branch_id as string,
             punch_time: {
-                gte: utcStartTime,
-                lte: utcEndTime
+                gte: startTime,
+                lte: endTime
             }
         },
         select: {
@@ -159,7 +162,7 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
         },
     })
     // create a hashmap to map userid => punchDetails
-    const userPunchMap = new Map<String, firstAndLastPunch>()
+    const userPunchMap = new Map<string, firstAndLastPunch>()
     for (const punch of allPunches) {
         if (!userPunchMap.has(punch.user_id)) {
             userPunchMap.set(punch.user_id, { firstPunch: punch })
@@ -169,7 +172,7 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
         }
     }
 
-    let attendanceData: Attendance[] = []
+    const attendanceData: Attendance[] = []
 
     console.log("PUNCH ANALYZED")
     console.log("CREATING ATTENDANCE RECORD")
@@ -189,7 +192,8 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
             user_id: user.user_id,
             branch_id: String(shift.branch_id),
             shift_id: String(shift.id),
-            date: getUTCTime(attendanceDate),
+            date: attendanceDate,
+            // date: getUTCTime(attendanceDate),
             status: currentAttendanceStatus,
             first_punch_in: userPunchMap.get(user.user_id)?.firstPunch.punch_time || null,
             last_punch_out: userPunchMap.get(user.user_id)?.lastPunch?.punch_time || null,
@@ -231,8 +235,8 @@ function getOvertimeHours(shift: Shift, punchIn: Date | null, punchOut: Date | n
         return 0;
     }
 
-    let workHours = calculateWorkHours(punchIn, punchOut);
-    let shiftHours = getHoursBetweenStrings(shift.shift_start, shift.shift_end);
+    const workHours = calculateWorkHours(punchIn, punchOut);
+    const shiftHours = getHoursBetweenStrings(shift.shift_start, shift.shift_end);
 
     return (workHours - shiftHours) > 0
         ? Math.round((workHours - shiftHours) * 100) / 100
@@ -253,13 +257,13 @@ function calculateWorkHours(punchIn: Date | null, punchOut: Date | null) {
 }
 
 function getAttendanceStatus(shift: Shift, punchIn: Date | null,
-    punchOut: Date | null, weekOff: Weeks, processingDate: Date, WorkLeaves: Set<String>,
+    punchOut: Date | null, weekOff: Weeks, processingDate: Date, WorkLeaves: Set<string>,
     hasApprovedLeave: [boolean, boolean] = [false, false],
     hasReportedLeave: [boolean, boolean] = [false, false]
 ) {
     const WORK_HOUR_GRACE = 1
-    let WorkHours = calculateWorkHours(punchIn, punchOut)
-    let shiftHours = getHoursBetweenStrings(shift.shift_start, shift.shift_end)
+    const WorkHours = calculateWorkHours(punchIn, punchOut)
+    const shiftHours = getHoursBetweenStrings(shift.shift_start, shift.shift_end)
     // if there is no punch
     if (!punchIn && !punchOut) {
         // check if it is weekoff
@@ -317,18 +321,7 @@ function getAttendanceStatus(shift: Shift, punchIn: Date | null,
     return AttendanceStatus.ABSENT
 }
 
-// function convertLocalTimeToUTC(localDate: Date, timeString: string): Date {
-//     const [hours, minutes, seconds] = timeString.split(":").map(Number);
-//     // Clone the date to avoid mutating the original
-//     const local = new Date(localDate);
-//     local.setHours(hours, minutes, seconds, 0);
-//     // Adjust for timezone offset to get UTC
-//     // return new Date(local.getTime() - local.getTimezoneOffset() * 60000);
-//     // change if error occurs
-//     return local;
+// function getUTCTime(localDate: Date): Date {
+//     return new Date(localDate.getTime() + localDate.getTimezoneOffset() * 60000);
 // }
-
-function getUTCTime(localDate: Date): Date {
-    return new Date(localDate.getTime() - localDate.getTimezoneOffset() * 60000);
-}
 
