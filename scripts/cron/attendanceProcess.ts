@@ -264,7 +264,7 @@ function getAttendanceStatus(shift: Shift, punchIn: Date | null,
     // if there is no punch
     if (!punchIn && !punchOut) {
         // check if it is weekoff
-        if (weekOff == WeekNumMap[processingDate.getDay()]) {
+        if (weekOff == WeekNumMap[processingDate.getUTCDay()]) {
             return AttendanceStatus.WEEK_OFF
         }
         // check if it is holiday
