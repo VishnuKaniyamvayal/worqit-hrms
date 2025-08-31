@@ -10,7 +10,6 @@ export async function createPunch(user_d: string, punch_time: Date, punch_time_s
 
     const [hour, minutes, seconds] = punch_time_string.split(":")
     const [user_id, emp_id, branch_id] = user_d.split("-")
-    console.log(hour,minutes,seconds)
     punch_time.setHours(parseInt(hour))
     punch_time.setMinutes(parseInt(minutes))
     punch_time.setSeconds(parseInt(seconds))
@@ -26,7 +25,6 @@ export async function createPunch(user_d: string, punch_time: Date, punch_time_s
             emp_id: emp_id
         }
     })
-
     return !!punch
 }
 

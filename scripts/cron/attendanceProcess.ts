@@ -55,7 +55,6 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
         }
     })
 
-
     // get approved leave dates from the workCalendar
     const WorkLeaves = new Set<string>()
 
@@ -70,7 +69,6 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
     for (const leave of LeaveCalendar) {
         WorkLeaves.add(leave.date.toDateString())
     }
-
 
     // get approved leaves for the date
     const leaveApprovedUsers = new Set<string>()
@@ -91,7 +89,6 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
             }
         }
     })
-
     for (const leave of allApprovedLeaves) {
         if (leave.is_casual_leave) {
             if (leave.half_day) {
@@ -206,10 +203,12 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
         } as Attendance);
     }
 
-    await prismaClient.attendance.createMany({
-        data: attendanceData,
-        skipDuplicates: true
-    })
+    console.log(attendanceData)
+
+    // await prismaClient.attendance.createMany({
+    //     data: attendanceData,
+    //     skipDuplicates: true
+    // })
 
     console.log("DISCONNECTING PRISMA CLIENT")
     prismaClient.$disconnect()
@@ -231,7 +230,7 @@ function isOvernightShift(start: string, end: string) {
 }
 
 function getOvertimeHours(shift: Shift, punchIn: Date | null, punchOut: Date | null) {
-    if (!punchIn || !punchOut) {
+    if (!punchIn || !punchOut){
         return 0;
     }
 

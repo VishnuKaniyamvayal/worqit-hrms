@@ -367,8 +367,11 @@ const CalendarMonthView = ({ handleClick, toolTipText }: { handleClick: (date: D
             </div>
             <div className="grid overflow-hidden -mt-px flex-1 auto-rows-fr p-px grid-cols-7">
                 {monthDates.map((_date) => {
-                    const currentEvents = events.filter((event) =>
-                        event.start.toLocaleDateString() === _date.toLocaleDateString()
+                    const currentEvents = events.filter((event) =>{
+                        const eventDay = event.start.toISOString().split("T")[0]; // always YYYY-MM-DD
+                        const cellDay = _date.toISOString().split("T")[0];        // always YYYY-MM-DD
+                        return eventDay === cellDay;
+                    }
                     );
 
                     return (
