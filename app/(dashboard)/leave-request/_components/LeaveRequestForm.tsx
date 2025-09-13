@@ -51,15 +51,20 @@ export function LeaveREquestForm({ setOpen }: { setOpen: (open: boolean) => void
 
     const saveMutation = useMutation({
         mutationFn: createLeaveRequest,
-        onSuccess: () => {
-            toast.success("Request created", { id: "req" })
-            setOpen(false); // ✅ close dialog
-            startTransition(() => {
-                router.refresh()
-            })
+        onSuccess: (req) => {
+            if(req?.success){
+                toast.success(req.message, { id: "req" })
+                setOpen(false);
+                startTransition(() => {
+                    router.refresh()
+                })
+            }
+            else{
+                toast.error(req?.message, { id: "req" })
+            }
         },
-        onError: (error) => {
-            toast.success(error.message, { id: "req" })
+        onError: () => {
+            toast.error("Something Went Wrong", { id: "req" })
         }
     })
 

@@ -6,33 +6,43 @@ export type availableCls = {
 
 export const getAvailableCls = (
     no_of_months: number,
-    leaves_per_unit: number,
+    leaves_per_cycle: number,
+    joiningDate: Date,
     processingDate: Date = new Date()
 ): availableCls => {
-    const year = processingDate.getFullYear();
-    const month = processingDate.getMonth();
+    // Calculate months passed since joining
+    const totalMonthsSinceJoining =
+        (processingDate.getFullYear() - joiningDate.getFullYear()) * 12 +
+        (processingDate.getMonth() - joiningDate.getMonth());
 
-    // Calculate the start month of the current span
-    const spanIndex = Math.floor(month / no_of_months);
-    const startMonth = spanIndex * no_of_months;
+     // Determine current cycle index
+     const cycleIndex = Math.floor(totalMonthsSinceJoining / no_of_months);
 
-    // Create the span start and end dates
-    const spanStart = new Date(year, startMonth, 1);
-    const spanEnd = new Date(year, startMonth + no_of_months, 0);
+     // Cycle start and end dates
+    const cycleStart = new Date(joiningDate);
+    cycleStart.setMonth(joiningDate.getMonth() + cycleIndex * no_of_months);
+    cycleStart.setDate(1); // start of month
 
-    // Calculate how many months have passed in the current span
-    const monthsPassed =
-        processingDate.getFullYear() === spanStart.getFullYear()
-            ? processingDate.getMonth() - spanStart.getMonth()
-            : (processingDate.getMonth() + 12) - spanStart.getMonth();
+    const cycleEnd = new Date(cycleStart);
+    cycleEnd.setMonth(cycleStart.getMonth() + no_of_months);
+    cycleEnd.setDate(0); // last day of cycle
 
-    const clPerMonth = leaves_per_unit / no_of_months;
 
-    const availableLeaves = Math.floor(clPerMonth * (monthsPassed + 1)); // +1 because current month is included
+     // Months passed within current cycle
+     const monthsInCurrentCycle =
+     (processingDate.getFullYear() - cycleStart.getFullYear()) * 12 +
+     (processingDate.getMonth() - cycleStart.getMonth()) + 1;
+
+     // Leaves per month
+    const clPerMonth = leaves_per_cycle / no_of_months;
+
+
+    let availableLeaves = Math.floor(clPerMonth * monthsInCurrentCycle);
+    if (availableLeaves > leaves_per_cycle) availableLeaves = leaves_per_cycle;
 
     return {
         availableLeaves,
-        spanStart,
-        spanEnd,
+        spanStart: cycleStart,
+        spanEnd: cycleEnd
     };
 }

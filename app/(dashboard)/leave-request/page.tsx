@@ -4,7 +4,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/utils/authOptions'
 import { BranchSettings } from '@prisma/client'
 import { getSettingsByBranchId } from '@/actions/settings/BranchSettings'
-import { getMyApprovalQueue, getMyLeaveRequests, getTotalTakenCls } from '@/actions/attendance/leaveRequest'
+import { getJoiningDate, getMyApprovalQueue, getMyLeaveRequests, getTotalTakenCls } from '@/actions/attendance/leaveRequest'
 import { getAvailableCls } from '@/utils/clLogics'
 
 const page = async () => {
@@ -16,7 +16,8 @@ const page = async () => {
     const myLeaveRequests = await getMyLeaveRequests()
     const isApprover = approvers.includes(user?.user.id as string) || emergency_approvers.includes(user?.user.id as string)
     const ApproverQueue = await getMyApprovalQueue()
-    const totalLeaves = getAvailableCls(settings.casual_leave_months, settings.casual_leave_per_unit).availableLeaves;
+    const joiningDate = await getJoiningDate();
+    const totalLeaves = getAvailableCls(settings.casual_leave_months, settings.casual_leave_per_unit,joiningDate as Date).availableLeaves;
     const userTakenCls = await getTotalTakenCls();
     return (
         <div>
