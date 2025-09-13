@@ -174,7 +174,6 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
     }
 
     const attendanceData: Attendance[] = []
-
     console.log("PUNCH ANALYZED")
     console.log("CREATING ATTENDANCE RECORD")
 
@@ -294,13 +293,13 @@ function getAttendanceStatus(shift: Shift, punchIn: Date | null,
         }
     }
 
-    // if (!punchOut) {
-    //     return AttendanceStatus.PENDING
-    // }
+    if (!!punchIn  && !punchOut) {
+        return AttendanceStatus.PENDING
+    }
 
     // Full day present
     if (WorkHours >= shiftHours - WORK_HOUR_GRACE) {
-        if (weekOff == WeekNumMap[processingDate.getDay()]) {
+        if (weekOff == WeekNumMap[localDate.getDay()]) {
             return AttendanceStatus.OFF_DAY_PRESENT
         }
         if (WorkLeaves.has(processingDate.toDateString())) {
