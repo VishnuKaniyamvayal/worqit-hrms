@@ -10,10 +10,12 @@ import {
 import { Button } from "@/components/ui/button"
 import { MailWarning } from "lucide-react"
 import { LeaveREquestForm } from "./LeaveRequestForm"
+import { useState } from "react"
 
 export function LeaveRequestDialog() {
+    const [open, setOpen] = useState(false);
     return (
-        <AlertDialog>
+        <AlertDialog open={open} onOpenChange={setOpen}>
             <AlertDialogTrigger asChild>
                 <Button variant="default">Request Leave</Button>
             </AlertDialogTrigger>
@@ -30,7 +32,7 @@ export function LeaveRequestDialog() {
                         </Alert>
                     </AlertDialogDescription>
                 </AlertDialogHeader>
-                <LeaveREquestForm />
+                <LeaveREquestForm setOpen={setOpen}/>
             </AlertDialogContent>
         </AlertDialog>
     )

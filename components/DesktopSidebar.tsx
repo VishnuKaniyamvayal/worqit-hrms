@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { useState } from "react"
 import Logo from "./Logo"
 import { roleProtectedRoutes } from "@/lib/roles"
+import { useSession } from "next-auth/react"
 import { UserType } from "@prisma/client"
 
 
@@ -67,9 +68,13 @@ const routes = [
 ]
 
 
-const DesktopSidebar = ({ userType }: { userType: UserType }) => {
+const DesktopSidebar = () => {
 
     const pathName = usePathname()
+
+    const { data: session } = useSession();
+
+    const userType = session?.user?.role as UserType
 
     const isActiveRoute = (routeHref: string) => {
         // Handle the root route separately for an exact match.

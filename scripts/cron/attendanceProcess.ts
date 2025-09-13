@@ -79,17 +79,21 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
     const halfLeaveApprovedUsers = new Set<string>()
     const leaveWithoutCl = new Set<string>()
     const halfLeaveWithoutCl = new Set<string>()
+    const startOfDay = new Date(processingDate);
+    startOfDay.setHours(0, 0, 0, 0);
 
+    const endOfDay = new Date(processingDate);
+    endOfDay.setHours(23, 59, 59, 999);
     const allApprovedLeaves = await prismaClient.leaveRequest.findMany({
         where: {
             status: LeaveRequestStatus.APPROVED,
             from_date: {
                 // lte: getUTCTime(processingDate),
-                lte: processingDate,
+                lte: endOfDay,
             },
             to_date: {
                 // gte: getUTCTime(processingDate)
-                gte: processingDate
+                gte: startOfDay
             }
         }
     })
@@ -141,10 +145,6 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
     const startTime = new Date(shiftStartTime.getTime() - graceHours * 60 * 60 * 1000)
     const endTime = new Date(shiftEndTime.getTime() + graceHours * 60 * 60 * 1000)
 
-    // convert to utc time to avoid timezone issues
-    // const utcStartTime = getUTCTime(startTime);
-    // const utcEndTime = getUTCTime(endTime);
-
     const allPunches = await prismaClient.punch.findMany({
         where: {
             branch_id: shift.branch_id as string,
@@ -184,8 +184,8 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
             userDetailsMap.get(user.user_id) as Weeks,
             processingDate,
             WorkLeaves,
-            [leaveApprovedUsers.has(user.id), halfLeaveApprovedUsers.has(user.id)], // [true,true] => [0] casual_leave, [1] casual_leave_half_day 
-            [leaveWithoutCl.has(user.id), halfLeaveWithoutCl.has(user.id)], // [true,true] => [0] reported_Leave, [1] reported_leave_half 
+            [leaveApprovedUsers.has(user.user_id), halfLeaveApprovedUsers.has(user.user_id)], // [true,true] => [0] casual_leave, [1] casual_leave_half_day 
+            [leaveWithoutCl.has(user.user_id), halfLeaveWithoutCl.has(user.user_id)], // [true,true] => [0] reported_Leave, [1] reported_leave_half 
         )
         const attendanceDate = new Date(processingDate)
         attendanceDate.setHours(0, 0, 0, 0)

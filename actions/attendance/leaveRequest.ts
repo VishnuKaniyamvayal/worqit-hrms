@@ -50,9 +50,8 @@ export const createLeaveRequest = async (form: z.infer<typeof leaveRequestSchema
     else {
         firstApprover = settings?.leave_request_order_emergency[0] as string
     }
-    data.from_date.setHours(0, 0, 0, 0)
+    data.from_date.setHours(0, 0, 1, 0)
     data.to_date.setHours(23, 59, 59, 999)
-
     if (data.is_one_day && data.from_date.toLocaleDateString() != data.to_date.toLocaleDateString()) {
         throw new Error("")
     }
@@ -143,7 +142,7 @@ export const getMyLeaveRequests = async () => {
         }
     })
 
-    let dateFromNow = new Date()
+    const dateFromNow = new Date()
 
     dateFromNow.setDate(dateFromNow.getDate() - (settings?.casual_leave_months || 2))
 
@@ -224,7 +223,7 @@ export const ApproveLeaveRequest = async (id: string) => {
         throw new Error("You are not authorized to approve this leave request")
     }
 
-    let newApprovedBy = leaveRequest?.approved_by as string[]
+    const newApprovedBy = leaveRequest?.approved_by as string[]
     newApprovedBy?.push(user.user.id)
 
     // check if he is the last approver

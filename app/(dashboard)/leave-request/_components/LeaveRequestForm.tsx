@@ -20,7 +20,7 @@ import { leaveRequestSchema } from "@/schema/LeaveRequestSchema"
 import { DatePicker } from "@/components/DatePicker"
 import { createLeaveRequest } from "@/actions/attendance/leaveRequest"
 import { Switch } from "@/components/ui/switch"
-import { AlertDialogAction, AlertDialogCancel } from "@/components/ui/alert-dialog"
+import { AlertDialogCancel } from "@/components/ui/alert-dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useTransition } from "react"
 import { useRouter } from "next/navigation"
@@ -29,7 +29,7 @@ import { useRouter } from "next/navigation"
 
 type leaveRequestFormValues = z.infer<typeof leaveRequestSchema>
 
-export function LeaveREquestForm() {
+export function LeaveREquestForm({ setOpen }: { setOpen: (open: boolean) => void }) {
     const [, startTransition] = useTransition();
     const router = useRouter();
 
@@ -53,6 +53,7 @@ export function LeaveREquestForm() {
         mutationFn: createLeaveRequest,
         onSuccess: () => {
             toast.success("Request created", { id: "req" })
+            setOpen(false); // ✅ close dialog
             startTransition(() => {
                 router.refresh()
             })
@@ -231,7 +232,7 @@ export function LeaveREquestForm() {
                 <div className="flex justify-end gap-3">
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
                     <Button type="submit" disabled={saveMutation.isPending}>
-                        <AlertDialogAction>Submit</AlertDialogAction>
+                        Submit
                     </Button>
                 </div>
             </form>

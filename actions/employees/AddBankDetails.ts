@@ -42,9 +42,8 @@ export async function AddBankDetails(form: z.infer<typeof bankDetailsSchema>, us
         throw new Error("Something went Wrong");
     }
 
-
     // Then update the user with the bank details ID
-    const updatedUser = client.user.update({
+    const updatedUser = await client.user.update({
         where: {
             id: user_id
         },

@@ -5,8 +5,13 @@ import { tenantId } from '@/lib/tenants'
 import { headers } from 'next/headers'
 import bcrypt from "bcrypt"
 
+const MAXAGE = 3 * 24 * 60 * 60
+
 export const authOptions: AuthOptions = {
     secret: process.env.NEXTAUTH_SECRET,
+    jwt: {
+        maxAge: MAXAGE, // seconds
+    },
     providers: [
         CredentialsProvider({
             name: 'Credentials',
@@ -22,8 +27,7 @@ export const authOptions: AuthOptions = {
                 // Get tenant from header
                 const tenant = headers().get('host')?.split('.')[0] as tenantId
                 const prisma = getPrismaClient(tenant)
-                let user
-                user = await prisma.user.findUnique({
+                const user = await prisma.user.findUnique({
                     where: { email: credentials.email, is_active: true },
                     include: {
                         designation: true
@@ -70,7 +74,8 @@ export const authOptions: AuthOptions = {
         }
     },
     session: {
-        strategy: "jwt"
+        strategy: "jwt",
+        maxAge:MAXAGE
     },
     pages: {
         signIn: '/login',
