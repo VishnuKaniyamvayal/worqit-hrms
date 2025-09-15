@@ -5,6 +5,7 @@ import { tenantId } from "@/lib/tenants";
 import { leaveRequestSchema } from "@/schema/LeaveRequestSchema";
 import { authOptions } from "@/utils/authOptions";
 import { availableCls, getAvailableCls } from "@/utils/clLogics";
+import { createUTCEndOfDay, createUTCStartOfDay, isSameUTCDate } from "@/utils/dateFormat";
 import { getDaysBetween } from "@/utils/numbers";
 import {
   BranchSettings,
@@ -70,17 +71,17 @@ export const createLeaveRequest = async (
     firstApprover = settings?.leave_request_order[0] as string;
   }
 
-  data.from_date.setHours(0, 0, 1, 0);
-  data.to_date.setHours(23, 59, 59, 999);
-  if (
-    data.is_one_day &&
-    data.from_date.toLocaleDateString() != data.to_date.toLocaleDateString()
-  ) {
+  // Use UTC-based date handling
+  const fromDate = createUTCStartOfDay(data.from_date);
+  const toDate = createUTCEndOfDay(data.to_date);
+
+  if (data.is_one_day && !isSameUTCDate(data.from_date, data.to_date)) {
     return {
       success: false,
       message: "For one day leaves from date and to date should be same",
     };
   }
+  
   if (data.is_half_day && !data.is_one_day) {
     return { success: false, message: "Data error" };
   }
@@ -93,22 +94,24 @@ export const createLeaveRequest = async (
     where: {
       user_id: user.user.id,
       from_date: {
-        lte: data.to_date,
+        lte: toDate,
       },
       to_date: {
-        gte: data.from_date,
+        gte: fromDate,
       },
       status: {
         notIn: [LeaveRequestStatus.CANCELLED, LeaveRequestStatus.REJECTED],
       },
     },
   });
+  
   if (!!overLappingRequest) {
     return {
       success: false,
       message: "You already have a leave request in this date range",
     };
   }
+  
   // get the users date of joining
   const usersDateofJoining = await client.user.findFirst({
     where: {
@@ -118,12 +121,13 @@ export const createLeaveRequest = async (
       date_of_joining: true,
     },
   });
+  
   // check the cl limit
   const clConfig: availableCls = getAvailableCls(
     settings.casual_leave_months,
     settings.casual_leave_per_unit,
     usersDateofJoining?.date_of_joining as Date,
-    data.from_date
+    fromDate
   );
 
   // get the users approved leave requests within this span
@@ -157,46 +161,33 @@ export const createLeaveRequest = async (
       Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
     totalTakenLeaves += days;
   }
-  // const currentMonthStart = new Date(data.from_date.getFullYear(), data.from_date.getMonth(), 1);
-  // const currentMonthEnd = new Date(data.from_date.getFullYear(), data.from_date.getMonth() + 1, 0);
 
-  // let leavesTakenThisMonth = 0;
-  // for (const leave of usersApprovedLeaveRequests) {
-  //     const start = new Date(Math.max(leave.from_date.getTime(), currentMonthStart.getTime()));
-  //     const end = new Date(Math.min(leave.to_date.getTime(), currentMonthEnd.getTime()));
-  //     const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-  //     leavesTakenThisMonth += days;
-  // }
   const remainingLeavesInCycle = clConfig.availableLeaves - totalTakenLeaves;
-
-  const totalDaysRequested = getDaysBetween(data.from_date, data.to_date); // inclusive
+  const totalDaysRequested = getDaysBetween(fromDate, toDate); // inclusive
   const clDaysToApply = Math.min(
     Math.max(remainingLeavesInCycle, 0),
     totalDaysRequested
   );
 
-// This is how many days are left unpaid
-const unpaidDays = totalDaysRequested - clDaysToApply;
+  // This is how many days are left unpaid
+  const unpaidDays = totalDaysRequested - clDaysToApply;
 
-  // Now CL end date:
-  const clEndDate = new Date(data.from_date);
-  clEndDate.setDate(clEndDate.getDate() + clDaysToApply - 1);
-  clEndDate.setHours(23, 59, 59, 999);
   // Use a Prisma transaction to ensure both requests are created or neither is.
   await client.$transaction(async (prisma) => {
     // --- Create the Casual Leave portion (if any CLs are available) ---
     if (clDaysToApply > 0) {
       // Calculate the end date for the CL portion of the request.
-      const clEndDate = new Date(data.from_date);
-      clEndDate.setDate(clEndDate.getDate() + clDaysToApply - 1);
-      clEndDate.setHours(23, 59, 59, 999);
+      const clEndDate = new Date(fromDate);
+      clEndDate.setUTCDate(clEndDate.getUTCDate() + clDaysToApply - 1);
+      clEndDate.setUTCHours(23, 59, 59, 999);
+      
       console.log("CL");
-      console.log(data.from_date.toLocaleString());
-      console.log(clEndDate.toLocaleString());
+      console.log(fromDate.toISOString());
+      console.log(clEndDate.toISOString());
 
       await prisma.leaveRequest.create({
           data: {
-              from_date: data.from_date,
+              from_date: fromDate,
               to_date: clEndDate,
               user_id: user.user.id,
               reason: `(Part 1/2) CL Portion: ${data.reason}`,
@@ -206,39 +197,36 @@ const unpaidDays = totalDaysRequested - clDaysToApply;
               is_approved: false,
               is_casual_leave: true, // This is the CL request
               current_approver_id: firstApprover,
-              half_day: false, // A split request cannot be a half day
-              half_time: "",
+              half_day: data.is_half_day || false,
+              half_time: data.half_time || "",
               approved_by: []
           }
       });
     }
 
     // --- Create the Unpaid/"Reported" Leave portion ---
-    // Calculate the start date for the unpaid leave portion.
-    // It starts the day after the CL portion ends, or on the original
-    // start date if no CLs were available.
-    // return [clReq, unpaidReq];
     if (unpaidDays > 0) {
-      const unpaidStartDate =
-        clDaysToApply > 0
-          ? new Date(
-              new Date(data.from_date).setDate(
-                data.from_date.getDate() + clDaysToApply
-              )
-            )
-          : new Date(data.from_date);
-      unpaidStartDate.setHours(0, 0, 1, 0);
+      const unpaidStartDate = clDaysToApply > 0
+        ? new Date(Date.UTC(
+            fromDate.getUTCFullYear(),
+            fromDate.getUTCMonth(),
+            fromDate.getUTCDate() + clDaysToApply,
+            0, 0, 1, 0
+          ))
+        : new Date(fromDate);
 
       // A reason prefix helps approvers understand why there are two requests.
       const unpaidReasonPrefix =
         clDaysToApply > 0 ? `(Part 2/2) Reported Leave: ` : "(Reported Leave):";
+      
       console.log("UL");
-      console.log(unpaidStartDate.toLocaleString());
-      console.log(data.to_date.toLocaleString());
-    await prisma.leaveRequest.create({
+      console.log(unpaidStartDate.toISOString());
+      console.log(toDate.toISOString());
+      
+      await prisma.leaveRequest.create({
           data: {
               from_date: unpaidStartDate,
-              to_date: data.to_date, // Ends on the original request's end date
+              to_date: toDate, // Ends on the original request's end date
               user_id: user.user.id,
               reason: `${unpaidReasonPrefix}${data.reason}`,
               branch_id: user.user.branchId,
@@ -247,8 +235,8 @@ const unpaidDays = totalDaysRequested - clDaysToApply;
               is_approved: false,
               is_casual_leave: false, // This is the Unpaid/"Reported" request
               current_approver_id: firstApprover,
-              half_day: false, // A split request cannot be a half day
-              half_time: "",
+              half_day: clDaysToApply > 0 ? false : (data.is_half_day || false), // Split requests can't be half day
+              half_time: clDaysToApply > 0 ? "" : (data.half_time || ""),
               approved_by: []
           }
       });
