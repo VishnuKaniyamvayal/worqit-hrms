@@ -5,7 +5,6 @@ import { tenantId } from "@/lib/tenants";
 import { leaveRequestSchema } from "@/schema/LeaveRequestSchema";
 import { authOptions } from "@/utils/authOptions";
 import { availableCls, getAvailableCls } from "@/utils/clLogics";
-import { createUTCEndOfDay, createUTCStartOfDay, isSameUTCDate } from "@/utils/dateFormat";
 import { getDaysBetween } from "@/utils/numbers";
 import {
   BranchSettings,
@@ -18,6 +17,22 @@ import { z } from "zod";
 export const createLeaveRequest = async (
   form: z.infer<typeof leaveRequestSchema>
 ) => {
+  console.log("=== SERVER ACTION START ===");
+  console.log("Raw form data received:");
+  console.log("from_date:", form.from_date);
+  console.log("to_date:", form.to_date);
+  console.log("from_date type:", typeof form.from_date);
+  console.log("to_date type:", typeof form.to_date);
+  
+  if (form.from_date instanceof Date) {
+    console.log("from_date ISO:", form.from_date.toISOString());
+    console.log("from_date local string:", form.from_date.toString());
+  }
+  if (form.to_date instanceof Date) {
+    console.log("to_date ISO:", form.to_date.toISOString());
+    console.log("to_date local string:", form.to_date.toString());
+  }
+
   const user = await getServerSession(authOptions);
 
   if (!user) {
@@ -27,7 +42,18 @@ export const createLeaveRequest = async (
   const { success, data } = leaveRequestSchema.safeParse(form);
 
   if (!success) {
+    console.log("Schema validation failed:", success);
     return { success: false, message: "Invalid Data" };
+  }
+
+  console.log("After schema validation:");
+  console.log("data.from_date:", data.from_date);
+  console.log("data.to_date:", data.to_date);
+  if (data.from_date instanceof Date) {
+    console.log("data.from_date ISO:", data.from_date.toISOString());
+  }
+  if (data.to_date instanceof Date) {
+    console.log("data.to_date ISO:", data.to_date.toISOString());
   }
 
   if (data.from_date > data.to_date) {
@@ -71,17 +97,28 @@ export const createLeaveRequest = async (
     firstApprover = settings?.leave_request_order[0] as string;
   }
 
-  // Use UTC-based date handling
-  const fromDate = createUTCStartOfDay(data.from_date);
-  const toDate = createUTCEndOfDay(data.to_date);
+  // CRITICAL: Create dates preserving the selected date without timezone conversion
+  const fromDate = new Date(data.from_date);
+  fromDate.setHours(0, 0, 1, 0); // Set to start of day in server timezone
+  
+  const toDate = new Date(data.to_date);
+  toDate.setHours(23, 59, 59, 999); // Set to end of day in server timezone
 
-  if (data.is_one_day && !isSameUTCDate(data.from_date, data.to_date)) {
+  console.log("Final dates that will be saved to DB:");
+  console.log("fromDate:", fromDate);
+  console.log("toDate:", toDate);
+  console.log("fromDate ISO:", fromDate.toISOString());
+  console.log("toDate ISO:", toDate.toISOString());
+
+  if (
+    data.is_one_day &&
+    data.from_date.toLocaleDateString() != data.to_date.toLocaleDateString()
+  ) {
     return {
       success: false,
       message: "For one day leaves from date and to date should be same",
     };
   }
-  
   if (data.is_half_day && !data.is_one_day) {
     return { success: false, message: "Data error" };
   }
@@ -104,7 +141,6 @@ export const createLeaveRequest = async (
       },
     },
   });
-  
   if (!!overLappingRequest) {
     return {
       success: false,
@@ -163,6 +199,7 @@ export const createLeaveRequest = async (
   }
 
   const remainingLeavesInCycle = clConfig.availableLeaves - totalTakenLeaves;
+
   const totalDaysRequested = getDaysBetween(fromDate, toDate); // inclusive
   const clDaysToApply = Math.min(
     Math.max(remainingLeavesInCycle, 0),
@@ -178,12 +215,12 @@ export const createLeaveRequest = async (
     if (clDaysToApply > 0) {
       // Calculate the end date for the CL portion of the request.
       const clEndDate = new Date(fromDate);
-      clEndDate.setUTCDate(clEndDate.getUTCDate() + clDaysToApply - 1);
-      clEndDate.setUTCHours(23, 59, 59, 999);
+      clEndDate.setDate(clEndDate.getDate() + clDaysToApply - 1);
+      clEndDate.setHours(23, 59, 59, 999);
       
-      console.log("CL");
-      console.log(fromDate.toISOString());
-      console.log(clEndDate.toISOString());
+      console.log("Creating CL request with dates:");
+      console.log("fromDate:", fromDate.toISOString());
+      console.log("clEndDate:", clEndDate.toISOString());
 
       await prisma.leaveRequest.create({
           data: {
@@ -207,21 +244,17 @@ export const createLeaveRequest = async (
     // --- Create the Unpaid/"Reported" Leave portion ---
     if (unpaidDays > 0) {
       const unpaidStartDate = clDaysToApply > 0
-        ? new Date(Date.UTC(
-            fromDate.getUTCFullYear(),
-            fromDate.getUTCMonth(),
-            fromDate.getUTCDate() + clDaysToApply,
-            0, 0, 1, 0
-          ))
+        ? new Date(fromDate.getTime() + (clDaysToApply * 24 * 60 * 60 * 1000))
         : new Date(fromDate);
+      unpaidStartDate.setHours(0, 0, 1, 0);
 
       // A reason prefix helps approvers understand why there are two requests.
       const unpaidReasonPrefix =
         clDaysToApply > 0 ? `(Part 2/2) Reported Leave: ` : "(Reported Leave):";
       
-      console.log("UL");
-      console.log(unpaidStartDate.toISOString());
-      console.log(toDate.toISOString());
+      console.log("Creating Unpaid request with dates:");
+      console.log("unpaidStartDate:", unpaidStartDate.toISOString());
+      console.log("toDate:", toDate.toISOString());
       
       await prisma.leaveRequest.create({
           data: {
@@ -235,7 +268,7 @@ export const createLeaveRequest = async (
               is_approved: false,
               is_casual_leave: false, // This is the Unpaid/"Reported" request
               current_approver_id: firstApprover,
-              half_day: clDaysToApply > 0 ? false : (data.is_half_day || false), // Split requests can't be half day
+              half_day: clDaysToApply > 0 ? false : (data.is_half_day || false),
               half_time: clDaysToApply > 0 ? "" : (data.half_time || ""),
               approved_by: []
           }
@@ -243,6 +276,7 @@ export const createLeaveRequest = async (
     }
   });
 
+  console.log("=== SERVER ACTION END ===");
   return {
     success: true,
     message: `Leave request submitted successfully. ${clDaysToApply} Casual Leave day(s) and ${unpaidDays} Unpaid/Reported Leave day(s) requested.`,

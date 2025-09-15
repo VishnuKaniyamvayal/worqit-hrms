@@ -25,9 +25,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useTransition } from "react"
 import { useRouter } from "next/navigation"
 
-
-
 type leaveRequestFormValues = z.infer<typeof leaveRequestSchema>
+
+// Helper function to ensure we send date-only strings to the server
+const formatDateForServer = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
 
 export function LeaveREquestForm({ setOpen }: { setOpen: (open: boolean) => void }) {
     const [, startTransition] = useTransition();
@@ -44,9 +50,29 @@ export function LeaveREquestForm({ setOpen }: { setOpen: (open: boolean) => void
     const isHalfDayLeave = useWatch({ control: form.control, name: "is_half_day" })
 
     const onSubmit = (values: leaveRequestFormValues) => {
+        // Debug: Log the original dates
+        console.log("Original form values:");
+        console.log("from_date:", values.from_date);
+        console.log("to_date:", values.to_date);
+        console.log("from_date ISO:", values.from_date?.toISOString());
+        console.log("to_date ISO:", values.to_date?.toISOString());
+        
+        // Create new Date objects with only the date part (no time)
+        const formattedValues = {
+            ...values,
+            from_date: values.from_date ? new Date(formatDateForServer(values.from_date)) : values.from_date,
+            to_date: values.to_date ? new Date(formatDateForServer(values.to_date)) : values.to_date,
+        };
+        
+        // Debug: Log the formatted dates
+        console.log("Formatted form values:");
+        console.log("from_date:", formattedValues.from_date);
+        console.log("to_date:", formattedValues.to_date);
+        console.log("from_date ISO:", formattedValues.from_date?.toISOString());
+        console.log("to_date ISO:", formattedValues.to_date?.toISOString());
+        
         toast.loading("Creating Request...", { id: "req" });
-        saveMutation.mutate(values)
-
+        saveMutation.mutate(formattedValues);
     }
 
     const saveMutation = useMutation({
@@ -136,6 +162,7 @@ export function LeaveREquestForm({ setOpen }: { setOpen: (open: boolean) => void
                                     <FormLabel>From Date:</FormLabel>
                                     <FormControl>
                                         <DatePicker onChange={(e: Date) => {
+                                            console.log("DatePicker onChange - from_date:", e);
                                             field.onChange(e);
                                             if (isOneDayLeave) {
                                                 form.setValue("to_date", e)
@@ -157,7 +184,15 @@ export function LeaveREquestForm({ setOpen }: { setOpen: (open: boolean) => void
                                 <FormItem>
                                     <FormLabel>To Date:</FormLabel>
                                     <FormControl>
-                                        <DatePicker disabled={isOneDayLeave} field={field} placeholder="Select Date" futureDates={true} />
+                                        <DatePicker 
+                                            onChange={(e: Date) => {
+                                                console.log("DatePicker onChange - to_date:", e);
+                                            }}
+                                            disabled={isOneDayLeave} 
+                                            field={field} 
+                                            placeholder="Select Date" 
+                                            futureDates={true} 
+                                        />
                                     </FormControl>
                                     <FormDescription>
                                     </FormDescription>
@@ -167,8 +202,7 @@ export function LeaveREquestForm({ setOpen }: { setOpen: (open: boolean) => void
                         />
                     </div>
                 </div>
-                <div
-                    className="flex justify-between">
+                <div className="flex justify-between">
                     <FormField
                         control={form.control}
                         name="half_time"
@@ -179,8 +213,7 @@ export function LeaveREquestForm({ setOpen }: { setOpen: (open: boolean) => void
                                     disabled={!isHalfDayLeave}
                                     onValueChange={(e) => {
                                         field.onChange(e);
-                                    }
-                                    }
+                                    }}
                                     defaultValue={field.value}>
                                     <FormControl >
                                         <SelectTrigger>
