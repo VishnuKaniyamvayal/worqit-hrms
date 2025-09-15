@@ -223,7 +223,6 @@ const unpaidDays = totalDaysRequested - clDaysToApply;
               )
             )
           : new Date(data.from_date);
-      unpaidStartDate.setHours(0, 0, 1, 0);
 
       // A reason prefix helps approvers understand why there are two requests.
       const unpaidReasonPrefix =
