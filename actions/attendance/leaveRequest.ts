@@ -63,6 +63,10 @@ export const createLeaveRequest = async (
     };
   }
 
+  data.from_date = new Date(data.from_date.toISOString().split("T")[0]);
+  data.to_date = new Date(data.to_date.toISOString().split("T")[0]);
+
+
   let firstApprover: string;
   if (data.isEmergency) {
     firstApprover = settings?.leave_request_order_emergency[0] as string;
@@ -72,7 +76,7 @@ export const createLeaveRequest = async (
 
   if (
     data.is_one_day &&
-    data.from_date.toLocaleDateString() != data.to_date.toLocaleDateString()
+    data.from_date.toISOString().split("T")[0] !== data.to_date.toISOString().split("T")[0]
   ) {
     return {
       success: false,
