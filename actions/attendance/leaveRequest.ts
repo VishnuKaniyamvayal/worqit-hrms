@@ -35,7 +35,7 @@ export const createLeaveRequest = async (
       message: "From date cannot be greater than to date",
     };
   }
-  console.log(data);
+
   const client = getPrismaClient(user.user.tenantId as tenantId);
 
   const settings = await client.branchSettings.findUnique({
@@ -63,10 +63,6 @@ export const createLeaveRequest = async (
     };
   }
 
-  data.from_date = new Date(data.from_date.toISOString().split("T")[0]);
-  data.to_date = new Date(data.to_date.toISOString().split("T")[0]);
-
-
   let firstApprover: string;
   if (data.isEmergency) {
     firstApprover = settings?.leave_request_order_emergency[0] as string;
@@ -74,9 +70,11 @@ export const createLeaveRequest = async (
     firstApprover = settings?.leave_request_order[0] as string;
   }
 
+  data.from_date.setHours(0, 0, 1, 0);
+  data.to_date.setHours(23, 59, 59, 999);
   if (
     data.is_one_day &&
-    data.from_date.toISOString().split("T")[0] !== data.to_date.toISOString().split("T")[0]
+    data.from_date.toLocaleDateString() != data.to_date.toLocaleDateString()
   ) {
     return {
       success: false,
@@ -183,6 +181,7 @@ const unpaidDays = totalDaysRequested - clDaysToApply;
   // Now CL end date:
   const clEndDate = new Date(data.from_date);
   clEndDate.setDate(clEndDate.getDate() + clDaysToApply - 1);
+  clEndDate.setHours(23, 59, 59, 999);
   // Use a Prisma transaction to ensure both requests are created or neither is.
   await client.$transaction(async (prisma) => {
     // --- Create the Casual Leave portion (if any CLs are available) ---
@@ -190,13 +189,11 @@ const unpaidDays = totalDaysRequested - clDaysToApply;
       // Calculate the end date for the CL portion of the request.
       const clEndDate = new Date(data.from_date);
       clEndDate.setDate(clEndDate.getDate() + clDaysToApply - 1);
+      clEndDate.setHours(23, 59, 59, 999);
       console.log("CL");
       console.log(data.from_date.toLocaleString());
       console.log(clEndDate.toLocaleString());
-      console.log(data.from_date);
-      console.log(clEndDate);
-      console.log(data.from_date.getDate());
-      console.log(clEndDate.getDate());
+
       await prisma.leaveRequest.create({
           data: {
               from_date: data.from_date,
@@ -230,6 +227,7 @@ const unpaidDays = totalDaysRequested - clDaysToApply;
               )
             )
           : new Date(data.from_date);
+      unpaidStartDate.setHours(0, 0, 1, 0);
 
       // A reason prefix helps approvers understand why there are two requests.
       const unpaidReasonPrefix =
@@ -237,11 +235,6 @@ const unpaidDays = totalDaysRequested - clDaysToApply;
       console.log("UL");
       console.log(unpaidStartDate.toLocaleString());
       console.log(data.to_date.toLocaleString());
-      console.log("UL");
-      console.log(unpaidStartDate);
-      console.log(data.to_date);
-      console.log(unpaidStartDate.getDate());
-      console.log(data.to_date.getDate());
     await prisma.leaveRequest.create({
           data: {
               from_date: unpaidStartDate,
