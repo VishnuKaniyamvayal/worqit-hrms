@@ -37,8 +37,6 @@ export const createLeaveRequest = async (
     };
   }
 
-  console.log("data", data)
-
   const client = getPrismaClient(user.user.tenantId as tenantId);
 
   const settings = await client.branchSettings.findUnique({
@@ -75,10 +73,7 @@ export const createLeaveRequest = async (
 
   // CRITICAL: Create dates preserving the selected date without timezone conversion
   const fromDate = new Date(data.from_date);
-  fromDate.setHours(0, 0, 1, 0); // Set to start of day in server timezone
-  
   const toDate = new Date(data.to_date);
-  toDate.setHours(23, 59, 59, 999); // Set to end of day in server timezone
 
   if (
     data.is_one_day &&
@@ -186,7 +181,6 @@ export const createLeaveRequest = async (
       // Calculate the end date for the CL portion of the request.
       const clEndDate = new Date(fromDate);
       clEndDate.setDate(clEndDate.getDate() + clDaysToApply - 1);
-      clEndDate.setHours(23, 59, 59, 999);
       
       await prisma.leaveRequest.create({
           data: {
@@ -212,7 +206,6 @@ export const createLeaveRequest = async (
       const unpaidStartDate = clDaysToApply > 0
         ? new Date(fromDate.getTime() + (clDaysToApply * 24 * 60 * 60 * 1000))
         : new Date(fromDate);
-      unpaidStartDate.setHours(0, 0, 1, 0);
 
       // A reason prefix helps approvers understand why there are two requests.
       const unpaidReasonPrefix =
@@ -237,6 +230,7 @@ export const createLeaveRequest = async (
       });
     }
   });
+  
   return {
     success: true,
     message: `Leave request submitted successfully. ${clDaysToApply} Casual Leave day(s) and ${unpaidDays} Unpaid/Reported Leave day(s) requested.`,
