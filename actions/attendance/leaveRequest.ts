@@ -70,8 +70,6 @@ export const createLeaveRequest = async (
     firstApprover = settings?.leave_request_order[0] as string;
   }
 
-  data.from_date.setHours(0, 0, 1, 0);
-  data.to_date.setHours(23, 59, 59, 999);
   if (
     data.is_one_day &&
     data.from_date.toLocaleDateString() != data.to_date.toLocaleDateString()
