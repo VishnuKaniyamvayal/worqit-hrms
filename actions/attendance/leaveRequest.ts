@@ -37,6 +37,8 @@ export const createLeaveRequest = async (
     };
   }
 
+  console.log("data", data)
+
   const client = getPrismaClient(user.user.tenantId as tenantId);
 
   const settings = await client.branchSettings.findUnique({
