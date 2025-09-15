@@ -35,7 +35,7 @@ export const createLeaveRequest = async (
       message: "From date cannot be greater than to date",
     };
   }
-
+  console.log(data);
   const client = getPrismaClient(user.user.tenantId as tenantId);
 
   const settings = await client.branchSettings.findUnique({
