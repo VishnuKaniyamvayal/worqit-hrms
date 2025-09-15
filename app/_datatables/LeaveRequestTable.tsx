@@ -32,6 +32,7 @@ export const LeaveRequestTableColumns: ColumnDef<LeaveRequest>[] = [
         accessorKey: "from_date",
         header: "From Date",
         cell: ({ row }) => {
+            console.log("from_date raw", row.getValue("from_date"))
             return (formatDate(new Date(row.getValue("from_date")) ))
         }
     },
@@ -45,6 +46,7 @@ export const LeaveRequestTableColumns: ColumnDef<LeaveRequest>[] = [
         accessorKey: "to_date",
         header: "To Date",
         cell: ({ row }) => {
+            console.log("to_date raw", row.getValue("to_date"))
             return (formatDate(new Date(row.getValue("to_date"))))
         }
     },
