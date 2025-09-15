@@ -189,7 +189,10 @@ const unpaidDays = totalDaysRequested - clDaysToApply;
       console.log("CL");
       console.log(data.from_date.toLocaleString());
       console.log(clEndDate.toLocaleString());
-
+      console.log(data.from_date);
+      console.log(clEndDate);
+      console.log(data.from_date.getDate());
+      console.log(clEndDate.getDate());
       await prisma.leaveRequest.create({
           data: {
               from_date: data.from_date,
@@ -230,6 +233,11 @@ const unpaidDays = totalDaysRequested - clDaysToApply;
       console.log("UL");
       console.log(unpaidStartDate.toLocaleString());
       console.log(data.to_date.toLocaleString());
+      console.log("UL");
+      console.log(unpaidStartDate);
+      console.log(data.to_date);
+      console.log(unpaidStartDate.getDate());
+      console.log(data.to_date.getDate());
     await prisma.leaveRequest.create({
           data: {
               from_date: unpaidStartDate,
