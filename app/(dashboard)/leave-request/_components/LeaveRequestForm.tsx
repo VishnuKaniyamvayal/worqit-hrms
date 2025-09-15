@@ -27,14 +27,6 @@ import { useRouter } from "next/navigation"
 
 type leaveRequestFormValues = z.infer<typeof leaveRequestSchema>
 
-// Helper function to ensure we send date-only strings to the server
-const formatDateForServer = (date: Date) => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
-
 export function LeaveREquestForm({ setOpen }: { setOpen: (open: boolean) => void }) {
     const [, startTransition] = useTransition();
     const router = useRouter();
@@ -50,29 +42,8 @@ export function LeaveREquestForm({ setOpen }: { setOpen: (open: boolean) => void
     const isHalfDayLeave = useWatch({ control: form.control, name: "is_half_day" })
 
     const onSubmit = (values: leaveRequestFormValues) => {
-        // Debug: Log the original dates
-        console.log("Original form values:");
-        console.log("from_date:", values.from_date);
-        console.log("to_date:", values.to_date);
-        console.log("from_date ISO:", values.from_date?.toISOString());
-        console.log("to_date ISO:", values.to_date?.toISOString());
-        
-        // Create new Date objects with only the date part (no time)
-        const formattedValues = {
-            ...values,
-            from_date: values.from_date ? new Date(formatDateForServer(values.from_date)) : values.from_date,
-            to_date: values.to_date ? new Date(formatDateForServer(values.to_date)) : values.to_date,
-        };
-        
-        // Debug: Log the formatted dates
-        console.log("Formatted form values:");
-        console.log("from_date:", formattedValues.from_date);
-        console.log("to_date:", formattedValues.to_date);
-        console.log("from_date ISO:", formattedValues.from_date?.toISOString());
-        console.log("to_date ISO:", formattedValues.to_date?.toISOString());
-        
         toast.loading("Creating Request...", { id: "req" });
-        saveMutation.mutate(formattedValues);
+        saveMutation.mutate(values);
     }
 
     const saveMutation = useMutation({
