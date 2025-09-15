@@ -179,7 +179,6 @@ const unpaidDays = totalDaysRequested - clDaysToApply;
   // Now CL end date:
   const clEndDate = new Date(data.from_date);
   clEndDate.setDate(clEndDate.getDate() + clDaysToApply - 1);
-  clEndDate.setHours(23, 59, 59, 999);
   // Use a Prisma transaction to ensure both requests are created or neither is.
   await client.$transaction(async (prisma) => {
     // --- Create the Casual Leave portion (if any CLs are available) ---
@@ -187,7 +186,6 @@ const unpaidDays = totalDaysRequested - clDaysToApply;
       // Calculate the end date for the CL portion of the request.
       const clEndDate = new Date(data.from_date);
       clEndDate.setDate(clEndDate.getDate() + clDaysToApply - 1);
-      clEndDate.setHours(23, 59, 59, 999);
       console.log("CL");
       console.log(data.from_date.toLocaleString());
       console.log(clEndDate.toLocaleString());
