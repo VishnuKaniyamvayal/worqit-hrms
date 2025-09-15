@@ -8,7 +8,6 @@ import { getJoiningDate, getMyApprovalQueue, getMyLeaveRequests, getTotalTakenCl
 import { getAvailableCls } from '@/utils/clLogics'
 
 const page = async () => {
-
     const user = await getServerSession(authOptions)
     const settings = await getSettingsByBranchId(user?.user.branchId as string) as BranchSettings
     const approvers = settings.leave_request_order as string[]

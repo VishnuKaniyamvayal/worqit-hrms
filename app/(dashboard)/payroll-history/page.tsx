@@ -3,7 +3,7 @@ import React from 'react'
 
 const page = () => {
 
-    redirect("/employees")
+    redirect("/my-profile")
     
     return (
         <div>page</div>

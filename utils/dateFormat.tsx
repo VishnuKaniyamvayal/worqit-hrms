@@ -16,10 +16,11 @@ const getPostfix = (number: number) => {
 
 export const formatDate = (input: Date) => {
     const date = new Date(input)
-    const day = date.getDate()
+    const day = date.toLocaleString("en-US", { day: "numeric" })
     const month = date.toLocaleString("en-US", { month: "short" })
-    const year = date.getFullYear()
-    return `${day}${getPostfix(day)} ${month}, ${year}`
+    const year = date.toLocaleString("en-US", { year: "numeric" })
+  
+    return `${day}${getPostfix(Number(day))} ${month}, ${year}`
 }
 
 export function isValidDate(dateString:string) {
