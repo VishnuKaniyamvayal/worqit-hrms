@@ -1,7 +1,7 @@
 import { tenant } from "@/lib/tenants";
 import { getHoursBetweenStrings } from "@/utils/getHoursBetween";
 import { Attendance, AttendanceStatus, LeaveRequestStatus, PrismaClient, Shift, Weeks, } from "@prisma/client";
-import { toZonedTime } from "date-fns-tz"
+import { toZonedTime , fromZonedTime } from "date-fns-tz"
 
 // TODO: Need to Change as per the branch
 const timeZone = "Asia/Kolkata" // or per branch
@@ -79,11 +79,17 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
     const halfLeaveApprovedUsers = new Set<string>()
     const leaveWithoutCl = new Set<string>()
     const halfLeaveWithoutCl = new Set<string>()
-    const startOfDay = new Date(processingDate);
-    startOfDay.setHours(0, 0, 0, 0);
+    const startLocal = new Date(processingDate); startLocal.setHours(0,0,0,0);
+    const startOfDay = fromZonedTime(startLocal, timeZone);
+    
+    const endLocal = new Date(processingDate); endLocal.setHours(23,59,59,0);
+    const endOfDay = fromZonedTime(endLocal, timeZone);
 
-    const endOfDay = new Date(processingDate);
-    endOfDay.setHours(23, 59, 59, 999);
+    console.log("================================");
+    console.log("START OF DAY", startOfDay);
+    console.log("END OF DAY", endOfDay);
+    console.log("================================");
+
     const allApprovedLeaves = await prismaClient.leaveRequest.findMany({
         where: {
             status: LeaveRequestStatus.APPROVED,
@@ -97,6 +103,11 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
             }
         }
     })
+
+    console.log("================================");
+    console.log("ALL APPROVED LEAVES", allApprovedLeaves);
+    console.log("================================");
+
     for (const leave of allApprovedLeaves) {
         if (leave.is_casual_leave) {
             if (leave.half_day) {
@@ -128,19 +139,23 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
     console.log("DATA LOADED TO MEMORY")
 
     // calculate the shift start and end time
-    const shiftStartTime = new Date(processingDate)
-    const shiftEndTime = new Date(processingDate)
+    const shiftStartTimeLocal = new Date(processingDate)
+    const shiftEndTimeLocal = new Date(processingDate)
 
     // if the shift span across one day
     if (isOvernightShift(shift.shift_start, shift.shift_end)) {
-        shiftStartTime.setDate(shiftStartTime.getDate() - 1)
+        shiftStartTimeLocal.setDate(shiftStartTimeLocal.getDate() - 1)
     }
 
     const [startHours, startMinutes] = shift.shift_start.split(':').map(Number);
     const [endHours, endMinutes] = shift.shift_end.split(':').map(Number);
 
-    shiftStartTime.setHours(startHours, startMinutes, 0, 0);
-    shiftEndTime.setHours(endHours, endMinutes, 0, 0);
+    shiftStartTimeLocal.setHours(startHours, startMinutes, 0, 0);
+
+    shiftEndTimeLocal.setHours(endHours, endMinutes, 0, 0);
+
+    const shiftStartTime = fromZonedTime(shiftStartTimeLocal, timeZone);
+    const shiftEndTime = fromZonedTime(shiftEndTimeLocal, timeZone);
 
     const startTime = new Date(shiftStartTime.getTime() - graceHours * 60 * 60 * 1000)
     const endTime = new Date(shiftEndTime.getTime() + graceHours * 60 * 60 * 1000)
@@ -172,6 +187,10 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
             userPunchMap.set(punch.user_id, { ...userPunchMap.get(punch.user_id) as firstAndLastPunch, lastPunch: punch })
         }
     }
+
+    console.log("================================");
+    console.log("USER PUNCH MAP", userPunchMap);
+    console.log("================================");
 
     const attendanceData: Attendance[] = []
     console.log("PUNCH ANALYZED")
@@ -206,10 +225,10 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
         } as Attendance);
     }
 
-    await prismaClient.attendance.createMany({
-        data: attendanceData,
-        skipDuplicates: true
-    })
+    // await prismaClient.attendance.createMany({
+    //     data: attendanceData,
+    //     skipDuplicates: true
+    // })
 
     console.log("DISCONNECTING PRISMA CLIENT")
     prismaClient.$disconnect()
@@ -219,13 +238,16 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
 function isOvernightShift(start: string, end: string) {
     const baseDate = new Date(new Date().toISOString()); // forces UTC
 
-    const startTime = new Date(baseDate)
+    const startTimeLocal = new Date(baseDate)
     const [startHours, startMinutes, startSeconds] = start.split(":").map(Number)
-    startTime.setUTCHours(startHours, startMinutes, startSeconds, 0);
+    startTimeLocal.setUTCHours(startHours, startMinutes, startSeconds, 0);
 
-    const endTime = new Date(baseDate)
+    const endTimeLocal = new Date(baseDate)
     const [endHours, endMinutes, endSeconds] = end.split(":").map(Number)
-    endTime.setUTCHours(endHours, endMinutes, endSeconds, 0);
+    endTimeLocal.setUTCHours(endHours, endMinutes, endSeconds, 0);
+
+    const startTime = fromZonedTime(startTimeLocal, timeZone);
+    const endTime = fromZonedTime(endTimeLocal, timeZone);
 
     return startTime > endTime
 }
