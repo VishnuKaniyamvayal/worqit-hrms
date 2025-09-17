@@ -227,10 +227,10 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
     console.log("================================");
     console.log("ATTENDANCE DATA", attendanceData);
     console.log("================================");
-    // await prismaClient.attendance.createMany({
-    //     data: attendanceData,
-    //     skipDuplicates: true
-    // })
+    await prismaClient.attendance.createMany({
+        data: attendanceData,
+        skipDuplicates: true
+    })
 
     console.log("DISCONNECTING PRISMA CLIENT")
     prismaClient.$disconnect()
