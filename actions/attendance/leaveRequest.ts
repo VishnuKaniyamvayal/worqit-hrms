@@ -136,7 +136,7 @@ export const createLeaveRequest = async (
     where: {
       user_id: user.user.id,
       status: {
-        equals: LeaveRequestStatus.APPROVED,
+        in: [LeaveRequestStatus.APPROVED, LeaveRequestStatus.PENDING],
       },
       AND: [
         { from_date: { lte: clConfig.spanEnd } },
