@@ -224,7 +224,9 @@ export async function processAttendanceFromPunches(tenant: tenant, shiftId: stri
             work_hours: calculateWorkHours(userPunchMap.get(user.user_id)?.firstPunch?.punch_time || null, userPunchMap.get(user.user_id)?.lastPunch?.punch_time || null)
         } as Attendance);
     }
-
+    console.log("================================");
+    console.log("ATTENDANCE DATA", attendanceData);
+    console.log("================================");
     // await prismaClient.attendance.createMany({
     //     data: attendanceData,
     //     skipDuplicates: true
